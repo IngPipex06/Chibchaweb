@@ -1,4 +1,4 @@
-import { ErrorDeServicio } from '../ErrorDeServicio.js';
+import { ErrorDeServicio } from './ErrorDeServicio.js';
 
 const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // bcrypt solo usa los primeros 72 bytes; una clave más larga se recorta sin avisar.

@@ -1,12 +1,13 @@
 import { pool } from '../src/config/baseDeDatos.js';
-import { crearAdministrador } from '../src/servicios/usuarios/ServicioDeUsuarios.js';
+import { crearAdministrador } from '../src/servicios/perfilesPersonal/ServicioDePersonal.js';
 
 try {
-	const id = await crearAdministrador({
+	const { id } = await crearAdministrador({
 		correo: process.env.ADMIN_CORREO,
 		contraseña: process.env.ADMIN_CONTRASENA,
 		nombreCompleto: process.env.ADMIN_NOMBRE,
-		documento: process.env.ADMIN_DOCUMENTO,
+		tipoDocumento: process.env.ADMIN_TIPO_DOCUMENTO,
+		numeroDocumento: process.env.ADMIN_DOCUMENTO,
 		rol: process.env.ADMIN_ROL,
 	});
 	console.log(`Administrador creado: ${id}`);
