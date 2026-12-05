@@ -6,10 +6,6 @@ export class Comisión {
 	 */
 	#id;
 	#monto;
-	/**
-	 * Base de UC14. Solo vive en memoria; no se persiste.
-	 */
-	#montoFacturado;
 	#período;
 	#porcentajeAplicado;
 
@@ -18,7 +14,6 @@ export class Comisión {
 		this.#distribuidor = datos.distribuidor ?? null;
 		this.#id = datos.id ?? null;
 		this.#monto = datos.monto ?? null;
-		this.#montoFacturado = datos.montoFacturado ?? 0;
 		this.#período = datos.período ?? null;
 		this.#porcentajeAplicado = datos.porcentajeAplicado ?? null;
 	}
@@ -35,6 +30,10 @@ export class Comisión {
 		return this.#distribuidor;
 	}
 
+	get id() {
+		return this.#id;
+	}
+
 	get monto() {
 		return this.#monto;
 	}
@@ -48,14 +47,16 @@ export class Comisión {
 	}
 
 	/**
-	 * UC14: monto facturado por porcentaje de comisión, redondeado al centavo.
+	 * Calcular comisión: monto facturado por el porcentaje de la categoría del distribuidor,
+	 * redondeado al centavo.
 	 * @param {Distribuidor} distribuidor
+	 * @param {number} montoFacturado lo recupera el servicio (facturas del distribuidor en el período)
 	 * @returns {number}
 	 */
-	calcular(distribuidor) {
+	calcular(distribuidor, montoFacturado) {
 		this.#distribuidor = distribuidor;
 		this.#porcentajeAplicado = distribuidor.comisiónAplicable;
-		this.#monto = Math.round(this.#montoFacturado * this.#porcentajeAplicado) / 100;
+		this.#monto = Math.round(montoFacturado * this.#porcentajeAplicado) / 100;
 		return this.#monto;
 	}
 }

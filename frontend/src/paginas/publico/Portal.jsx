@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import { INICIO_POR_TIPO, useSesion } from '../../api/sesion.js'
-import cwLogo from '../../assets/CWLogo.jpg'
 
-// UC0. No consulta la API ni publica precios: las tarifas de config/tarifas.js son de ejemplo.
+// Portal público. No consulta la API ni publica precios: las tarifas de config/tarifas.js son de ejemplo.
 export default function Portal() {
   const { perfil } = useSesion()
 
@@ -19,7 +18,7 @@ export default function Portal() {
             Hosting y dominios con el poder del <span className="texto-dorado">Oro Chibcha</span>.
           </h1>
           <p className="portal-descripcion">
-            ChibchaWeb aloja su sitio en uno de tres prestigiosos paquetes y tramita el registro de su dominio.
+            ChibchaWeb aloja su sitio en uno de tres paquetes y tramita el registro de su dominio.
             Desde su cuenta solicita dominios, administra sus medios de pago, consulta comprobantes y abre tickets de soporte.
           </p>
           <div className="acciones portal-acciones">
@@ -29,12 +28,8 @@ export default function Portal() {
               </Link>
             ) : (
               <>
-                <Link className="boton boton-primario boton-grande" to="/registro">
-                  Registrarme
-                </Link>
-                <Link className="boton boton-secundario boton-grande" to="/iniciar-sesion">
-                  Iniciar sesión
-                </Link>
+                <Link className="boton boton-secundario boton-grande" to="/iniciar-sesion">Ya tengo cuenta</Link>
+                <Link className="boton boton-primario boton-grande" to="/registro">Quiero crear mi cuenta</Link>
               </>
             )}
           </div>
@@ -72,53 +67,25 @@ export default function Portal() {
           <article className="paquete paquete-plata">
             <div className="paquete-etiqueta-fila">
               <span className="paquete-nivel">01</span>
-              <span className="etiqueta tono-plata">Nivel Inicial</span>
             </div>
             <p className="antetitulo">Paquete</p>
             <h3>Chibcha-Plata</h3>
-            <p className="paquete-descripcion">
-              Ideal para proyectos personales y sitios web informativos que inician su presencia en línea.
-            </p>
-            <ul className="paquete-caracteristicas">
-              <li>1 Dominio incluido</li>
-              <li>Almacenamiento veloz SSD</li>
-              <li>Soporte técnico estándar</li>
-            </ul>
           </article>
 
           <article className="paquete paquete-oro">
-            <div className="paquete-destacado-badge">Más Elegido</div>
             <div className="paquete-etiqueta-fila">
               <span className="paquete-nivel nivel-oro">02</span>
-              <span className="etiqueta tono-oro">Recomendado</span>
             </div>
             <p className="antetitulo antetitulo-oro">Paquete</p>
             <h3 className="texto-dorado">Chibcha-Oro</h3>
-            <p className="paquete-descripcion">
-              El equilibrio supremo en potencia, velocidad y rendimiento para empresas y portales dinámicos.
-            </p>
-            <ul className="paquete-caracteristicas">
-              <li>Múltiples dominios y subdominios</li>
-              <li>Prioridad alta en colas de atención</li>
-              <li>Certificados SSL y respaldo continuo</li>
-            </ul>
           </article>
 
           <article className="paquete paquete-platino">
             <div className="paquete-etiqueta-fila">
               <span className="paquete-nivel">03</span>
-              <span className="etiqueta tono-platino">Corporativo</span>
             </div>
             <p className="antetitulo">Paquete</p>
             <h3>Chibcha-Platino</h3>
-            <p className="paquete-descripcion">
-              Máxima capacidad, ancho de banda ilimitado y soporte técnico prioritario de nivel avanzado.
-            </p>
-            <ul className="paquete-caracteristicas">
-              <li>Recursos de procesamiento dedicados</li>
-              <li>Atención SLA nivel 3 inmediata</li>
-              <li>Migración e integración asistida</li>
-            </ul>
           </article>
         </div>
       </section>
@@ -143,14 +110,14 @@ export default function Portal() {
               <img src="/tunjoLogo.svg" alt="" className="servicio-icono" />
             </div>
             <h4>Pagos</h4>
-            <p>Registre tarjetas Visa, Mastercard o Diners y consulte el historial de cobros con sus recibos oficiales.</p>
+            <p>Registre tarjetas Visa, Mastercard o Diners y consulte el historial de cobros con sus recibos.</p>
           </div>
           <div className="tarjeta-servicio">
             <div className="servicio-icono-caja">
               <img src="/BastonCeremonial.svg" alt="" className="servicio-icono" />
             </div>
             <h4>Soporte</h4>
-            <p>Abra tickets sobre sus sitios y siga su avance en tiempo real hasta la solución definitiva.</p>
+            <p>Abra tickets sobre sus sitios y siga su avance hasta la solución.</p>
           </div>
           <div className="tarjeta-servicio">
             <div className="servicio-icono-caja">
@@ -158,19 +125,6 @@ export default function Portal() {
             </div>
             <h4>Cuentas</h4>
             <p>Los clientes se registran aquí. Distribuidores y personal reciben su cuenta de un administrador.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Sello de Marca Oficial ChibchaWeb */}
-      <section className="portal-sello-seccion">
-        <div className="portal-sello-tarjeta">
-          <img src={cwLogo} alt="Sello Oficial ChibchaWeb" className="portal-sello-logo" />
-          <div className="portal-sello-texto">
-            <h3>Sello de Calidad ChibchaWeb</h3>
-            <p>
-              Inspirados en la ingeniería y metalurgia orfebre de la cultura Muisca, ofrecemos una plataforma de alojamiento robusta, confiable y segura respaldada por los más altos estándares tecnológicos.
-            </p>
           </div>
         </div>
       </section>

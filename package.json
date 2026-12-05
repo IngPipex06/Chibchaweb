@@ -1,0 +1,9 @@
+{
+  "name": "chibchaweb",
+  "private": true,
+  "scripts": {
+    "instalar": "npm --prefix backend install && npm --prefix frontend install",
+    "construir": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start"
+  }
+}

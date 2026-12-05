@@ -9,7 +9,7 @@ Atiende clientes, distribuidores, técnicos de soporte y administradores: regist
 | Parte | Estado |
 |---|---|
 | Base de datos | Construida |
-| Backend | Construido (UC1 a UC26) |
+| Backend | Construido |
 | Frontend | Construido (React, React Router y Vite en JavaScript) |
 
 ## Tecnologías
@@ -22,6 +22,7 @@ Atiende clientes, distribuidores, técnicos de soporte y administradores: regist
 
 ```
 code/
+├── package.json          instalar, construir y arrancar la aplicación completa
 ├── backend/
 │   ├── src/
 │   │   ├── api/          rutas y middleware
@@ -30,19 +31,35 @@ code/
 │   │   ├── datos/        gateways, lo único que contiene SQL de datos
 │   │   └── config/       entorno, conexión, hash y cifrado
 │   ├── scripts/          crear administrador y reconciliar respaldos
-│   └── test/             pruebas de dominio y de API
+│   └── test/             pruebas de dominio, de gateways y de API
 ├── database/             migraciones, semillas e iniciar.sh
 └── frontend/
     └── src/
         ├── api/          llamadas HTTP, sesión, errores, 202 y descargas
         ├── rutas/        rutas y protección por rol
-        ├── componentes/  piezas reutilizables y pagos y soporte compartidos
+        ├── componentes/  piezas reutilizables, y pagos y soporte del titular
         └── paginas/      público, cliente, distribuidor, administrador y técnico
 ```
 
+Dentro de `dominio`, `servicios`, `datos/gateways`, `test/dominio` y `test/api` hay una carpeta por paquete del modelo:
+
+| Carpeta | Paquete |
+|---|---|
+| `controlAcceso` | Gestión de Control de Acceso |
+| `perfiles` | Gestión de Perfiles |
+| `perfilesClientes` | Gestión de Perfiles de Clientes |
+| `perfilesPersonal` | Gestión de Perfiles de Personal Interno |
+| `perfilesDistribuidores` | Gestión de Perfiles de Distribuidores |
+| `facturacion` | Facturación, Comisiones y Cierre Mensual |
+| `pagos` | Gestión de Pagos |
+| `solicitudes` | Gestión de Solicitudes de Dominio |
+| `soporte` | Gestión de Soporte y Acuerdos de Nivel de Servicio |
+| `migracion` | Migración de Datos |
+| `respaldo` | Respaldo Cifrado de Contingencia |
+
 ## Arquitectura
 
-Son tres niveles (presentación, lógica y datos), y el backend se divide en capas:
+Es un monolito de tres capas (presentación, lógica y datos). En producción una sola aplicación de Express sirve la API y el frontend compilado. El backend se divide así:
 
 - `api` recibe la petición y llama a `servicios`.
 - `servicios` coordina `datos` y `dominio`.
@@ -51,7 +68,7 @@ Son tres niveles (presentación, lógica y datos), y el backend se divide en cap
 
 En el frontend:
 
-- Pagos y soporte viven en `componentes/titular/` y se montan bajo `/cliente` y `/distribuidor`.
+- Pagos vive en `componentes/titular/` y se monta bajo `/cliente` y `/distribuidor`; Soporte vive en la misma carpeta y solo se monta bajo `/cliente`.
 - La protección de rutas solo orienta; la seguridad está en el backend.
 - Una respuesta 202 se muestra como pendiente de reconciliación.
 - Los datos de tarjeta solo viven en memoria mientras se escribe el formulario.
@@ -74,32 +91,44 @@ Requisitos: Docker con Compose y Node.js 22.
    docker compose up -d
    ```
 
-3. Instala las dependencias del backend y arráncalo. La API queda en el puerto de `PORT`, 3000 por defecto.
+3. Instala las dependencias del backend y del frontend.
+
+   ```sh
+   npm run instalar
+   ```
+
+4. Crea el primer administrador, porque la gestión de personal ya exige uno. El rol debe existir en las semillas.
 
    ```sh
    cd backend
-   npm install
-   npm run dev
-   ```
-
-4. Crea el primer administrador, porque UC9 ya exige uno. El rol debe existir en las semillas.
-
-   ```sh
    ADMIN_CORREO=admin@ejemplo.com \
    ADMIN_CONTRASENA=una-clave-segura \
    ADMIN_NOMBRE="Nombre Apellido" \
+   ADMIN_TIPO_DOCUMENTO=CC \
    ADMIN_DOCUMENTO=123456 \
    ADMIN_ROL="Administrador de Personal" \
    npm run crear-admin
+   cd ..
    ```
 
-5. En otra terminal, instala y arranca el frontend. Queda en `http://localhost:5173` y reenvía `/api` al backend en `http://localhost:3000`; el backend no tiene CORS, así que el frontend siempre se abre por Vite.
+5. Arranca la aplicación. Hay dos modos:
 
-   ```sh
-   cd frontend
-   npm install
-   npm run dev
-   ```
+   - **Producción (un solo proceso).** Compila el frontend y arranca la aplicación; queda en `http://localhost:3000` (o el puerto de `PORT`), con la API en `/api` y las páginas en el resto de las rutas.
+
+     ```sh
+     npm run construir
+     npm start
+     ```
+
+   - **Desarrollo.** En una terminal, `cd backend && npm run dev`; en otra, `cd frontend && npm run dev`. El frontend queda en `http://localhost:5173` y Vite reenvía `/api` al backend en `http://localhost:3000`. Si existe `frontend/dist`, el backend también lo sirve, pero los cambios del frontend solo se ven por Vite.
+
+## Scripts de la raíz
+
+| Comando | Qué hace |
+|---|---|
+| `npm run instalar` | Instala las dependencias del backend y del frontend |
+| `npm run construir` | Genera el frontend de producción en `frontend/dist/` |
+| `npm start` | Arranca la aplicación completa: API y frontend compilado |
 
 ## Scripts del frontend
 
@@ -114,9 +143,9 @@ Requisitos: Docker con Compose y Node.js 22.
 
 | Comando | Qué hace |
 |---|---|
-| `npm start` | Arranca la API |
+| `npm start` | Arranca la API; si existe `frontend/dist`, también sirve el frontend |
 | `npm run dev` | Arranca la API y la reinicia al cambiar el código |
-| `npm test` | Corre las pruebas; necesita la base de datos encendida |
+| `npm test` | Corre las pruebas de dominio, de gateways y de API; necesita la base de datos encendida |
 | `npm run crear-admin` | Crea un administrador con las variables `ADMIN_*` |
 | `npm run reconciliar` | Aplica los respaldos pendientes cuando la base vuelve |
 
@@ -134,4 +163,4 @@ Requisitos: Docker con Compose y Node.js 22.
 
 ## Contingencia
 
-Si la base de datos cae al guardar, los datos se cifran y se agregan a `RUTA_RESPALDO`, y la API responde 202. Al volver la base, `npm run reconciliar` los aplica y conserva lo que no se pueda aplicar. El algoritmo sale de la tabla `configuracion_cifrado` y un cambio aplica en menos de un minuto, sin reiniciar. Blowfish requiere `--openssl-legacy-provider`, que los scripts ya incluyen.
+Si la base de datos cae al guardar, los datos se cifran y se agregan a `RUTA_RESPALDO`, y la API responde 202. Al volver la base, `npm run reconciliar` los aplica y conserva lo que no se pueda aplicar. El algoritmo (AES256, ChaCha20, Camellia256 o ARIA256) sale de la tabla `configuracion_cifrado` y un cambio aplica en menos de un minuto, sin reiniciar.

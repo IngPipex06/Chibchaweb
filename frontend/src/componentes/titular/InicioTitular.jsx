@@ -4,10 +4,10 @@ import { Accesos, Celda, ConDatos, ErrorDeCarga, Ficha, Pagina, Tabla, Tarjeta }
 import { etiqueta } from '../valores.js'
 
 // Inicio de Cliente y Distribuidor. El perfil propio es de solo lectura:
-// ningún caso de uso permite editarlo.
+// ningún caso de uso permite editarlo. Solo el Cliente lista sus sitios.
 export default function InicioTitular({ antetitulo, descripcion, accesos, tituloSitios, notaSitios, vacioSitios }) {
   const perfil = useDatos(() => usuarios.perfil())
-  const sitios = useDatos(() => soporte.sitios())
+  const sitios = useDatos(() => (tituloSitios ? soporte.sitios() : Promise.resolve({ datos: [] })), [tituloSitios])
   const p = perfil.datos
 
   return (
@@ -24,7 +24,7 @@ export default function InicioTitular({ antetitulo, descripcion, accesos, titulo
       <Tarjeta mitad titulo="Accesos">
         <Accesos items={accesos} />
       </Tarjeta>
-      <Tarjeta titulo={tituloSitios} nota={notaSitios}>
+      {tituloSitios && <Tarjeta titulo={tituloSitios} nota={notaSitios}>
         <ConDatos consulta={sitios}>
           {(lista) => (
             <Tabla
@@ -35,7 +35,7 @@ export default function InicioTitular({ antetitulo, descripcion, accesos, titulo
             />
           )}
         </ConDatos>
-      </Tarjeta>
+      </Tarjeta>}
     </Pagina>
   )
 }

@@ -1,18 +1,16 @@
 import { Router } from 'express';
-import { ErrorDeServicio } from '../../servicios/ErrorDeServicio.js';
-import { clientes, distribuidores, listarGestiones, personal } from '../../servicios/perfiles/ServicioDePerfiles.js';
+import { listarGestiones } from '../../servicios/perfiles/ServicioDePerfiles.js';
+import { clientes } from '../../servicios/perfilesClientes/ServicioDeClientes.js';
+import { distribuidores } from '../../servicios/perfilesDistribuidores/ServicioDeDistribuidores.js';
+import { personal } from '../../servicios/perfilesPersonal/ServicioDePersonal.js';
 import { exigirSesion } from '../middleware/autenticacion.js';
-import { exigirAdministrador, exigirPermiso } from '../middleware/autorizacion.js';
-
-const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { exigirPermiso } from '../middleware/autorizacion.js';
+import { validarId } from '../middleware/validarId.js';
 
 function crearRutasDeGestion(servicio, permiso) {
 	const rutas = Router();
 	rutas.use(exigirPermiso(permiso));
-	rutas.param('id', (req, res, next, id) => {
-		if (!FORMATO_UUID.test(id)) throw new ErrorDeServicio(404, 'El perfil no existe');
-		next();
-	});
+	rutas.param('id', validarId('El perfil no existe'));
 
 	rutas.get('/', async (req, res) => {
 		res.json(await servicio.listar(req.query.buscar));
@@ -25,11 +23,11 @@ function crearRutasDeGestion(servicio, permiso) {
 		res.status(resultado.pendienteDeReconciliacion ? 202 : 201).json(resultado);
 	});
 	rutas.put('/:id', async (req, res) => {
-		const resultado = await servicio.editar(req.params.id, req.body ?? {}, req.usuarioId);
+		const resultado = await servicio.editar(req.params.id, req.body ?? {}, req.usuario);
 		res.status(resultado.pendienteDeReconciliacion ? 202 : 200).json(resultado);
 	});
 	rutas.post('/:id/inhabilitar', async (req, res) => {
-		await servicio.inhabilitar(req.params.id, req.usuarioId);
+		await servicio.inhabilitar(req.params.id, req.usuario);
 		res.status(204).end();
 	});
 	return rutas;
@@ -38,8 +36,8 @@ function crearRutasDeGestion(servicio, permiso) {
 export const rutasDePerfiles = Router();
 rutasDePerfiles.use(exigirSesion);
 
-rutasDePerfiles.get('/gestiones', exigirAdministrador, (req, res) => {
-	res.json(listarGestiones(req.usuario.rol.permisos.map((permiso) => permiso.nombre)));
+rutasDePerfiles.get('/gestiones', (req, res) => {
+	res.json(listarGestiones(req.usuario));
 });
 
 const rutasDeClientes = crearRutasDeGestion(clientes, 'GestionarPerfilDeClientes');
@@ -48,18 +46,6 @@ rutasDeClientes.post('/:id/reactivar', async (req, res) => {
 	res.status(204).end();
 });
 
-const rutasDeDistribuidores = crearRutasDeGestion(distribuidores, 'GestionarPerfilDeDistribuidores');
-rutasDeDistribuidores.get('/:id/dominios', async (req, res) => {
-	res.json(await distribuidores.listarDominios(req.params.id));
-});
-rutasDeDistribuidores.post('/:id/dominios', async (req, res) => {
-	res.status(201).json(await distribuidores.asignarDominio(req.params.id, req.body ?? {}));
-});
-rutasDeDistribuidores.delete('/:id/dominios/:nombre', async (req, res) => {
-	await distribuidores.quitarDominio(req.params.id, req.params.nombre);
-	res.status(204).end();
-});
-
 rutasDePerfiles.use('/clientes', rutasDeClientes);
 rutasDePerfiles.use('/personal', crearRutasDeGestion(personal, 'GestionarPerfilDePersonalInterno'));
-rutasDePerfiles.use('/distribuidores', rutasDeDistribuidores);
+rutasDePerfiles.use('/distribuidores', crearRutasDeGestion(distribuidores, 'GestionarPerfilDeDistribuidores'));

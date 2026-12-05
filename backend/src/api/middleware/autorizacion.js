@@ -1,26 +1,9 @@
-import {
-	cargarAdministrador,
-	cargarAdministradorConPermiso,
-	cargarCliente,
-	cargarTécnico,
-	cargarTitular,
-} from '../../servicios/usuarios/ServicioDeAutenticacion.js';
+import { exigirPermisoDe } from '../../servicios/controlAcceso/ServicioDeAutenticacion.js';
 
-function exigirUsuario(cargar) {
-	return async (req, res, next) => {
-		req.usuario = await cargar(req.usuarioId);
-		next();
-	};
-}
-
-export const exigirAdministrador = exigirUsuario(cargarAdministrador);
-export const exigirCliente = exigirUsuario(cargarCliente);
-export const exigirTécnico = exigirUsuario(cargarTécnico);
-export const exigirTitular = exigirUsuario(cargarTitular);
-
+/** El permiso sale del rol de la cuenta de la sesión. */
 export function exigirPermiso(nombrePermiso) {
-	return async (req, res, next) => {
-		await cargarAdministradorConPermiso(req.usuarioId, nombrePermiso);
+	return (req, res, next) => {
+		exigirPermisoDe(req.usuario, nombrePermiso);
 		next();
 	};
 }

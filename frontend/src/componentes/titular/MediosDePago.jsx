@@ -8,7 +8,7 @@ import Formulario from '../Formulario.jsx'
 import { useDatos, useEnvio, useFormulario } from '../ganchos.js'
 import { Celda, ConDatos, Pagina, Tabla, Tarjeta } from '../Interfaz.jsx'
 
-// UC17 y UC8. El número completo nunca vuelve del backend ni se guarda en el navegador.
+// Gestionar medios de pago. El número completo nunca vuelve del backend ni se guarda en el navegador.
 export default function MediosDePago() {
   const medios = useDatos(() => pagos.medios())
   const formulario = useFormulario()
@@ -37,7 +37,7 @@ export default function MediosDePago() {
       } catch (error) {
         formulario.marcarError(error)
         setAviso(avisoDeError(error))
-        // UC17 E1: se muestran todos los motivos y se vuelve a la lista.
+        // Se muestran todos los motivos y se vuelve a la lista.
         if (error.estado === 400 && error.errores.length) setEdicion(null)
       }
       // Modificar cambia el id: siempre se refresca la lista.

@@ -1,4 +1,5 @@
-import { devolverACola, EstadoTicket, puedeSubirDeNivel } from './EstadoTicket.js';
+import { EstadoTicket } from './EstadoTicket.js';
+import { NivelDeServicio } from './NivelDeServicio.js';
 import { TicketAbierto } from './TicketAbierto.js';
 import { TicketResuelto } from './TicketResuelto.js';
 import { TicketRezagado } from './TicketRezagado.js';
@@ -6,21 +7,12 @@ import { TicketRezagado } from './TicketRezagado.js';
 export class TicketEnProgreso extends EstadoTicket {
 	/**
 	 * @param {Ticket} ticket
-	 * @param {string} motivo
+	 * @param {string} solución
+	 * @returns {boolean}
 	 */
-	escalarManualmente(ticket, motivo) {
-		if (!puedeSubirDeNivel(ticket)) return;
-		ticket.motivoEscalamiento = motivo;
-		devolverACola(ticket);
-		ticket.cambiarEstado(new TicketAbierto());
-	}
-
-	/**
-	 * @param {Ticket} ticket
-	 */
-	escalarPorVencimiento(ticket) {
-		devolverACola(ticket);
-		ticket.cambiarEstado(new TicketRezagado());
+	resolver(ticket, solución) {
+		ticket.solución = solución;
+		return ticket.cambiarEstado(new TicketResuelto());
 	}
 
 	/**
@@ -35,17 +27,28 @@ export class TicketEnProgreso extends EstadoTicket {
 
 	/**
 	 * @param {Ticket} ticket
-	 * @param {string} solución
+	 * @param {string} motivo
+	 * @returns {boolean} falso si ya está en Nivel 3
 	 */
-	resolver(ticket, solución) {
-		ticket.solución = solución;
-		ticket.cambiarEstado(new TicketResuelto());
+	escalarManualmente(ticket, motivo) {
+		if (ticket.nivelActual === NivelDeServicio.Nivel3) return false;
+		ticket.motivoEscalamiento = motivo;
+		ticket.nivelActual = ticket.nivelActual.siguiente();
+		ticket.técnicoAsignado = null;
+		ticket.fechaToma = null;
+		ticket.fechaInicioSLA = new Date();
+		return ticket.cambiarEstado(new TicketAbierto());
 	}
 
 	/**
 	 * @param {Ticket} ticket
-	 * @param {TécnicoDeSoporte} técnico
+	 * @returns {boolean}
 	 */
-	tomar(ticket, técnico) {
+	escalarPorVencimiento(ticket) {
+		ticket.nivelActual = ticket.nivelActual.siguiente();
+		ticket.técnicoAsignado = null;
+		ticket.fechaToma = null;
+		ticket.fechaInicioSLA = new Date();
+		return ticket.cambiarEstado(new TicketRezagado());
 	}
 }

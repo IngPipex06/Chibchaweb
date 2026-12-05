@@ -6,13 +6,17 @@ import Formulario from '../../componentes/Formulario.jsx'
 import { useDatos, useEnvio, useFormulario } from '../../componentes/ganchos.js'
 import { Celda, ConDatos, Etiqueta, Ficha, Pagina, Tabla, Tarjeta } from '../../componentes/Interfaz.jsx'
 
-const CAMPOS = [
-  { nombre: 'nombreDominioSolicitado', etiqueta: 'Dominio', obligatorio: true, formato: 'dominio', completo: true, marcador: 'misitio.com', ayuda: 'Los datos del solicitante se toman de su perfil.' },
-]
+const CAMPO_DOMINIO = { nombre: 'nombreDominioSolicitado', etiqueta: 'Dominio', obligatorio: true, formato: 'dominio', completo: true, marcador: 'misitio.com', ayuda: 'Los datos del solicitante se toman de su perfil.' }
 
-// UC19, UC20 y UC21. Solo el Cliente.
+// Solicitar dominio, generar XML y enviar solicitud. Solo el Cliente.
 export default function Solicitudes() {
   const lista = useDatos(() => solicitudes.listar())
+  const distribuidores = useDatos(() => solicitudes.distribuidores())
+  // El distribuidor es opcional: se elige entre los activos.
+  const CAMPOS = [
+    CAMPO_DOMINIO,
+    { nombre: 'distribuidorId', etiqueta: 'Distribuidor', tipo: 'seleccion', completo: true, marcador: 'Sin distribuidor', opciones: (distribuidores.datos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.razónSocial })) },
+  ]
   const formulario = useFormulario()
   const [ocupado, ejecutar] = useEnvio()
   const [aviso, setAviso] = useState(null)
@@ -24,7 +28,9 @@ export default function Solicitudes() {
       if (!formulario.validar(CAMPOS)) return
       const dominio = formulario.valores.nombreDominioSolicitado.trim()
       try {
-        const r = await solicitudes.crear(dominio)
+        const datos = { nombreDominioSolicitado: dominio }
+        if (formulario.valores.distribuidorId) datos.distribuidorId = formulario.valores.distribuidorId
+        const r = await solicitudes.crear(datos)
         if (r.pendiente) return setAviso(avisoPendiente(r))
         setAviso(avisoOk(`Solicitud de ${dominio} generada`, 'Quedó en estado Generada con su XML listo. Puede descargar el XML o enviarla al registrador.'))
         formulario.reiniciar()

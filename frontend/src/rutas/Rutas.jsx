@@ -19,15 +19,14 @@ import Registro from '../paginas/publico/Registro.jsx'
 import Tablero from '../paginas/tecnico/Tablero.jsx'
 import { RutaProtegida, SoloSinSesion } from './Proteccion.jsx'
 
-// Pagos y soporte se comparten entre Cliente y Distribuidor: el código está en
-// componentes/titular/ y cada rol solo decide qué monta y bajo qué ruta.
-function rutasDeTitular(base, esCliente) {
+// Pagos se comparte entre Cliente y Distribuidor: el código está en
+// componentes/titular/ y cada rol solo decide bajo qué ruta lo monta.
+function rutasDeTitular(base) {
   return (
     <>
       <Route path="pagos" element={<AreaDePagos base={base} />} />
       <Route path="pagos/medios" element={<MediosDePago />} />
       <Route path="pagos/comprobantes" element={<Comprobantes />} />
-      <Route path="soporte" element={<Soporte esCliente={esCliente} base={base} />} />
     </>
   )
 }
@@ -48,12 +47,13 @@ export default function Rutas() {
       <Route path="/cliente" element={<RutaProtegida tipos={['Cliente']} />}>
         <Route index element={<InicioCliente />} />
         <Route path="dominios" element={<Solicitudes />} />
-        {rutasDeTitular('/cliente', true)}
+        <Route path="soporte" element={<Soporte />} />
+        {rutasDeTitular('/cliente')}
       </Route>
 
       <Route path="/distribuidor" element={<RutaProtegida tipos={['Distribuidor']} />}>
         <Route index element={<InicioDistribuidor />} />
-        {rutasDeTitular('/distribuidor', false)}
+        {rutasDeTitular('/distribuidor')}
       </Route>
 
       <Route path="/administrador" element={<RutaProtegida tipos={ADMINISTRADOR} />}>

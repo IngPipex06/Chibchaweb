@@ -1,6 +1,6 @@
 CREATE TABLE ticket (
 	"id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	"solicitanteId" UUID NOT NULL REFERENCES usuario (id),
+	"solicitanteId" UUID NOT NULL REFERENCES cliente (id),
 	"tecnicoAsignadoId" UUID REFERENCES tecnico_de_soporte (id),
 	"dominioId" UUID NOT NULL REFERENCES dominio (id),
 	"descripción" VARCHAR(500) NOT NULL,

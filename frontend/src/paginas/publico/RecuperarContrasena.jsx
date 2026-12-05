@@ -14,7 +14,7 @@ const CAMPOS_RESPUESTA = [
   { nombre: 'nuevaContraseña', etiqueta: 'Nueva contraseña', tipo: 'contraseña', obligatorio: true, formato: 'contraseña', completo: true, autocompletar: 'new-password', ayuda: 'Mínimo 8 caracteres.' },
 ]
 
-// UC3 y UC4. Todo el flujo es interno: sin correo ni SMS.
+// Recuperar contraseña. Todo el flujo es interno: sin correo ni SMS.
 export default function RecuperarContrasena() {
   const navegar = useNavigate()
   const ubicacion = useLocation()

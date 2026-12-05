@@ -1,17 +1,31 @@
 import { enTransaccion } from '../../config/baseDeDatos.js';
-import * as DominioGateway from '../../datos/gateways/DominioGateway.js';
-import * as SolicitudDeDominioGateway from '../../datos/gateways/SolicitudDeDominioGateway.js';
-import { formatearFecha } from '../../dominio/facturacion/Factura.js';
+import { TitularGateway } from '../../datos/gateways/perfiles/TitularGateway.js';
+import { DistribuidorGateway } from '../../datos/gateways/perfilesDistribuidores/DistribuidorGateway.js';
+import { DominioGateway } from '../../datos/gateways/solicitudes/DominioGateway.js';
+import { SolicitudDeDominioGateway } from '../../datos/gateways/solicitudes/SolicitudDeDominioGateway.js';
+import { EstadoUsuario } from '../../dominio/controlAcceso/EstadoUsuario.js';
 import { ArchivoXML } from '../../dominio/solicitudes/ArchivoXML.js';
 import { EstadoSolicitudDominio } from '../../dominio/solicitudes/EstadoSolicitudDominio.js';
 import { SolicitudDeDominio } from '../../dominio/solicitudes/SolicitudDeDominio.js';
 import { ErrorDeServicio } from '../ErrorDeServicio.js';
-import { traducirDuplicado } from '../usuarios/ServicioDeUsuarios.js';
-import { exigirTexto } from '../usuarios/validacion.js';
+import { describirCuenta } from '../perfiles/ServicioDePerfiles.js';
+import { FORMATO_UUID, exigirTexto } from '../validacion.js';
 
 const CAMPO_DOMINIO = 'nombreDominioSolicitado';
 const FORMATO_DOMINIO = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const DECLARACIÓN_XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
+const hoy = () => new Date().toLocaleDateString('sv-SE');
+
+/** Elementos obligatorios del formato de solicitud del equipo; ninguno puede ir vacío. */
+const ESTRUCTURA_XML = [
+	/<chibchaweb xmlns="urn:chibchaweb:params:xml:ns:solicitud-1\.0" version="1\.0">/,
+	/<crear>\s*<dominio>\s*<nombre>[^<]+<\/nombre>/,
+	/<titular>\s*<nombre>[^<]+<\/nombre>/,
+	/<documento tipo="[^"]+">[^<]+<\/documento>/,
+	/<correo>[^<]+<\/correo>/,
+	/<fechaSolicitud>[^<]+<\/fechaSolicitud>/,
+	/<idTransaccion>[^<]+<\/idTransaccion>/,
+];
 
 function exigirDominio(valor) {
 	const nombre = exigirTexto(valor, CAMPO_DOMINIO).toLowerCase();
@@ -21,45 +35,95 @@ function exigirDominio(valor) {
 	return nombre;
 }
 
-export const listarSolicitudes = (clienteId) => SolicitudDeDominioGateway.listarPorCliente(clienteId);
-
-export async function obtenerSolicitud(clienteId, id) {
-	const solicitud = await SolicitudDeDominioGateway.obtener(id, clienteId);
-	if (!solicitud) throw new ErrorDeServicio(404, 'La solicitud no existe');
-	return solicitud;
+/** Generar XML: si el archivo no cumple la estructura, la solicitud no se guarda. */
+function exigirEstructura(archivo) {
+	if (!ESTRUCTURA_XML.every((patrón) => patrón.test(archivo.contenido))) {
+		throw new ErrorDeServicio(422, 'El XML de la solicitud no cumple la estructura definida');
+	}
+	return archivo;
 }
 
-/** UC19 con UC20 incluido: el XML lleva el id, así que se genera sobre la solicitud ya guardada. */
+async function estáActivo(titularId) {
+	const titular = await new TitularGateway().buscarPorId(titularId);
+	return (await describirCuenta(titular.usuarioId)).estado === EstadoUsuario.Activo;
+}
+
+/** Consultar distribuidores activos, para elegir uno (opcional) en la solicitud. */
+export async function listarDistribuidoresActivos() {
+	const activos = [];
+	for (const fila of await new DistribuidorGateway().listar('')) {
+		if (await estáActivo(fila.id)) activos.push({ id: fila.id, razónSocial: fila.razónSocial });
+	}
+	return activos;
+}
+
+async function exigirDistribuidor(valor) {
+	if (valor === undefined || valor === null || valor === '') return null;
+	const fila = typeof valor === 'string' && FORMATO_UUID.test(valor) ? await new DistribuidorGateway().buscarPorId(valor) : null;
+	if (!fila || !(await estáActivo(fila.id))) {
+		throw new ErrorDeServicio(400, 'El distribuidor no existe o está inhabilitado', 'distribuidorId');
+	}
+	return fila;
+}
+
+export const listarSolicitudes = (clienteId) => new SolicitudDeDominioGateway().listarPorCliente(clienteId);
+
+async function exigirSolicitud(clienteId, id) {
+	const fila = await new SolicitudDeDominioGateway().buscarPorId(id);
+	if (!fila || fila.clienteId !== clienteId) throw new ErrorDeServicio(404, 'La solicitud no existe');
+	return fila;
+}
+
+export const obtenerSolicitud = exigirSolicitud;
+
+/**
+ * Solicitar dominio, con la generación del XML incluida: el XML lleva el id, así que se genera
+ * sobre la solicitud ya guardada y, si no cumple la estructura, la transacción se deshace.
+ * La extensión es lo que sigue a la primera etiqueta del nombre (ejemplo.com.co tiene .com.co).
+ */
 export async function solicitarDominio(cliente, datos) {
 	const nombreDominioSolicitado = exigirDominio(datos.nombreDominioSolicitado);
-	const fechaSolicitud = formatearFecha(new Date());
-	const id = await enTransaccion(async (conexion) => {
-		const id = await SolicitudDeDominioGateway.insertar(
-			{ clienteId: cliente.id, nombreDominioSolicitado, fechaSolicitud },
-			conexion,
-		);
-		const solicitud = new SolicitudDeDominio({ id, cliente, nombreDominioSolicitado, fechaSolicitud });
-		await SolicitudDeDominioGateway.guardarXML(id, solicitud.generarXML(), conexion);
+	const distribuidor = await exigirDistribuidor(datos.distribuidorId);
+	if (await new DominioGateway().buscarPorNombre(nombreDominioSolicitado)) {
+		throw new ErrorDeServicio(409, 'El dominio no está disponible', CAMPO_DOMINIO);
+	}
+	const fila = {
+		clienteId: cliente.id,
+		nombreDominioSolicitado,
+		extension: nombreDominioSolicitado.slice(nombreDominioSolicitado.indexOf('.')),
+		distribuidorId: distribuidor?.id ?? null,
+		fechaSolicitud: hoy(),
+	};
+	const id = await enTransaccion(async () => {
+		const id = await new SolicitudDeDominioGateway().insertar(fila);
+		const solicitud = new SolicitudDeDominio({ ...fila, id, cliente, extensión: fila.extension });
+		const archivo = exigirEstructura(solicitud.generarXML());
+		await new SolicitudDeDominioGateway().actualizar({
+			id,
+			contenidoXml: archivo.contenido,
+			formatoVersionXml: archivo.formatoVersión,
+		});
 		return id;
 	});
-	return obtenerSolicitud(cliente.id, id);
+	return exigirSolicitud(cliente.id, id);
 }
 
-/** UC20: PostgreSQL no conserva la declaración al guardar en una columna XML. */
+/** PostgreSQL no conserva la declaración al guardar en una columna XML. */
 export async function exportarXML(clienteId, id) {
-	const fila = await SolicitudDeDominioGateway.obtenerXML(id, clienteId);
-	if (!fila) throw new ErrorDeServicio(404, 'La solicitud no existe');
-	const { contenidoXml } = fila;
+	const { nombreDominioSolicitado, contenidoXml } = await exigirSolicitud(clienteId, id);
 	return {
-		nombre: fila.nombreDominioSolicitado,
+		nombre: nombreDominioSolicitado,
 		contenido: contenidoXml.startsWith('<?xml') ? contenidoXml : DECLARACIÓN_XML + contenidoXml,
 	};
 }
 
-async function registrarEnvío(clienteId, id) {
-	return enTransaccion(async (conexion) => {
-		const fila = await SolicitudDeDominioGateway.bloquear(id, clienteId, conexion);
-		if (!fila) throw new ErrorDeServicio(404, 'La solicitud no existe');
+/**
+ * Enviar solicitud: al confirmar el registrador nace el Dominio, a nombre del cliente y con el distribuidor de la solicitud.
+ * SERIALIZABLE: dos envíos de la misma solicitud no crean dos dominios.
+ */
+function registrarEnvío(clienteId, id) {
+	return enTransaccion(async () => {
+		const fila = await exigirSolicitud(clienteId, id);
 		if (fila.estado !== EstadoSolicitudDominio.Generada) {
 			throw new ErrorDeServicio(409, 'La solicitud ya fue enviada');
 		}
@@ -67,21 +131,26 @@ async function registrarEnvío(clienteId, id) {
 			estado: fila.estado,
 			archivoXML: new ArchivoXML({ contenido: fila.contenidoXml, formatoVersión: fila.formatoVersionXml }),
 		});
-		solicitud.simularEnvío();
-		if (solicitud.estado !== EstadoSolicitudDominio.Enviada) {
-			throw new ErrorDeServicio(502, 'El registrador no confirmó la solicitud');
-		}
-		const dominioId = await DominioGateway.insertar({ nombre: fila.nombreDominioSolicitado, clienteId }, conexion);
-		await SolicitudDeDominioGateway.marcarEnviada(id, solicitud.estado, dominioId, conexion);
-	});
+		if (!solicitud.simularEnvío()) throw new ErrorDeServicio(502, 'El registrador no confirmó la solicitud');
+		const fecha = hoy();
+		const dominioId = await new DominioGateway().insertar({
+			nombre: fila.nombreDominioSolicitado,
+			clienteId,
+			distribuidorId: fila.distribuidorId,
+			fechaRegistro: fecha,
+			fechaAsignación: fila.distribuidorId ? fecha : null,
+		});
+		await new SolicitudDeDominioGateway().actualizar({ id, estado: solicitud.estado, dominioId });
+	}, 'SERIALIZABLE');
 }
 
-/** UC21: al confirmar el registrador nace el Dominio, a nombre del cliente. */
 export async function enviarSolicitud(clienteId, id) {
 	try {
 		await registrarEnvío(clienteId, id);
 	} catch (error) {
-		throw traducirDuplicado(error, ['nombre']);
+		if (error.code === '40001') throw new ErrorDeServicio(409, 'La solicitud ya se está enviando');
+		if (error.code === '23505') throw new ErrorDeServicio(409, 'El dominio no está disponible', CAMPO_DOMINIO);
+		throw error;
 	}
-	return { ...(await obtenerSolicitud(clienteId, id)), mensaje: 'Registrador simulado: solicitud recibida' };
+	return { ...(await exigirSolicitud(clienteId, id)), mensaje: 'Registrador simulado: solicitud recibida' };
 }

@@ -7,7 +7,7 @@ import { TicketAbierto } from '../../../src/dominio/soporte/TicketAbierto.js';
 import { TicketEnProgreso } from '../../../src/dominio/soporte/TicketEnProgreso.js';
 import { TicketResuelto } from '../../../src/dominio/soporte/TicketResuelto.js';
 import { TicketRezagado } from '../../../src/dominio/soporte/TicketRezagado.js';
-import { TécnicoDeSoporte } from '../../../src/dominio/usuarios/TecnicoDeSoporte.js';
+import { TécnicoDeSoporte } from '../../../src/dominio/perfilesPersonal/TecnicoDeSoporte.js';
 
 const HORA = 60 * 60 * 1000;
 const técnico = new TécnicoDeSoporte({ id: 't1' });

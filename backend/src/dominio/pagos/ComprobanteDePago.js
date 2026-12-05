@@ -1,4 +1,4 @@
-import { formatearFecha } from '../facturacion/Factura.js';
+import PDFDocument from 'pdfkit';
 import { EstadoComprobante } from './EstadoComprobante.js';
 import { PasarelaDePagoSimulada } from './PasarelaDePagoSimulada.js';
 
@@ -26,8 +26,20 @@ export class ComprobanteDePago {
 		return this.#estado;
 	}
 
+	get factura() {
+		return this.#factura;
+	}
+
 	get fecha() {
 		return this.#fecha;
+	}
+
+	get id() {
+		return this.#id;
+	}
+
+	get medioDePago() {
+		return this.#medioDePago;
 	}
 
 	get monto() {
@@ -44,8 +56,25 @@ export class ComprobanteDePago {
 		this.#factura = factura;
 		this.#medioDePago = medioDePago;
 		this.#monto = factura.monto;
-		this.#fecha = formatearFecha(new Date());
+		this.#fecha = new Date().toLocaleDateString('sv-SE');
 		this.#estado = aprobado ? EstadoComprobante.Exitoso : EstadoComprobante.Fallido;
 		return this;
+	}
+
+	/**
+	 * El comprobante en PDF.
+	 * @returns {PDFDocument} el archivo PDF
+	 */
+	exportarPDF() {
+		const documento = new PDFDocument();
+		documento.fontSize(18).text('ChibchaWeb: comprobante de pago');
+		documento.moveDown().fontSize(12);
+		documento.text(`Factura: ${this.#factura?.número ?? ''}`);
+		documento.text(`Periodo: ${this.#factura?.período ?? ''}`);
+		documento.text(`Monto: ${this.#monto}`);
+		documento.text(`Fecha: ${this.#fecha}`);
+		documento.text(`Tarjeta: ${this.#medioDePago?.numeroEnmascarado ?? ''}`);
+		documento.end();
+		return documento;
 	}
 }

@@ -76,7 +76,7 @@ async function enviar(metodo, ruta, { cuerpo, csv, publico = false } = {}) {
   return { respuesta, esJson }
 }
 
-// Devuelve { estado, datos, pendiente }. `pendiente` es el 202 de contingencia (RT4):
+// Devuelve { estado, datos, pendiente }. `pendiente` es el 202 de contingencia:
 // no es un éxito definitivo y, salvo en migración, no trae id.
 export async function pedir(metodo, ruta, opciones) {
   const { respuesta, esJson } = await enviar(metodo, ruta, opciones)

@@ -10,10 +10,10 @@
     "pg": "^8.23.1"
   },
   "scripts": {
-    "start": "node --openssl-legacy-provider --env-file=.env src/servidor.js",
-    "dev": "node --openssl-legacy-provider --env-file=.env --watch src/servidor.js",
-    "test": "node --openssl-legacy-provider --env-file=.env --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "start": "node --env-file=.env src/servidor.js",
+    "dev": "node --env-file=.env --watch src/servidor.js",
+    "test": "node --env-file=.env --test --test-concurrency=1 \"test/**/*.test.js\"",
     "crear-admin": "node --env-file=.env scripts/crearAdministrador.js",
-    "reconciliar": "node --openssl-legacy-provider --env-file=.env scripts/reconciliar.js"
+    "reconciliar": "node --env-file=.env scripts/reconciliar.js"
   }
 }

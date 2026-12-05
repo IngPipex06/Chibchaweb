@@ -2,18 +2,18 @@ import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises
 import { dirname } from 'node:path';
 import { esCaidaDeBase } from '../../config/baseDeDatos.js';
 import { entorno } from '../../config/entorno.js';
-import * as ConfiguracionCifradoGateway from '../../datos/gateways/ConfiguracionCifradoGateway.js';
+import { ConfiguracionCifradoGateway } from '../../datos/gateways/respaldo/ConfiguracionCifradoGateway.js';
 import { AlgoritmoDeCifradoAES256 } from '../../dominio/respaldo/AlgoritmoDeCifradoAES256.js';
-import { AlgoritmoDeCifradoBlowfish } from '../../dominio/respaldo/AlgoritmoDeCifradoBlowfish.js';
+import { AlgoritmoDeCifradoARIA256 } from '../../dominio/respaldo/AlgoritmoDeCifradoARIA256.js';
+import { AlgoritmoDeCifradoCamellia256 } from '../../dominio/respaldo/AlgoritmoDeCifradoCamellia256.js';
 import { AlgoritmoDeCifradoChaCha20 } from '../../dominio/respaldo/AlgoritmoDeCifradoChaCha20.js';
-import { AlgoritmoDeCifradoTripleDES } from '../../dominio/respaldo/AlgoritmoDeCifradoTripleDES.js';
 import { GestorDeRespaldoCifrado } from '../../dominio/respaldo/GestorDeRespaldoCifrado.js';
 
 const ALGORITMOS = Object.freeze({
 	AES256: AlgoritmoDeCifradoAES256,
+	ARIA256: AlgoritmoDeCifradoARIA256,
+	Camellia256: AlgoritmoDeCifradoCamellia256,
 	ChaCha20: AlgoritmoDeCifradoChaCha20,
-	Blowfish: AlgoritmoDeCifradoBlowfish,
-	TripleDES: AlgoritmoDeCifradoTripleDES,
 });
 
 export const DATOS_PENDIENTES = 'La base de datos no está disponible: los datos quedan pendientes de reconciliación';
@@ -21,17 +21,17 @@ export const DATOS_PENDIENTES = 'La base de datos no está disponible: los datos
 // El respaldo actúa con la base caída, cuando la tabla ya no se puede leer: se conserva en memoria.
 let algoritmoVigente = 'AES256';
 
-/** Se llama al arrancar y cada minuto (RT4, tiempo de ejecución). Si la base no responde, sigue el valor en memoria. */
+/** Se llama al arrancar y cada minuto, para cambiar el algoritmo en tiempo de ejecución. Si la base no responde, sigue el valor en memoria. */
 export async function cargarAlgoritmoVigente() {
 	try {
-		algoritmoVigente = (await ConfiguracionCifradoGateway.obtenerAlgoritmoActivo()) ?? algoritmoVigente;
+		algoritmoVigente = (await new ConfiguracionCifradoGateway().buscarVigente())?.algoritmoActivo ?? algoritmoVigente;
 	} catch (error) {
 		if (!esCaidaDeBase(error)) throw error;
 		console.error(`Base no disponible: el respaldo usará ${algoritmoVigente}`);
 	}
 }
 
-/** RT4: una línea por respaldo. Lo pendiente es lo que siga en el archivo, no un estado. */
+/** Una línea por respaldo. Lo pendiente es lo que siga en el archivo, no un estado. */
 export async function respaldarEnArchivo(datos, origen) {
 	const gestor = new GestorDeRespaldoCifrado({ algoritmoActivo: new ALGORITMOS[algoritmoVigente]() });
 	const archivo = gestor.respaldar(JSON.stringify(datos), origen);

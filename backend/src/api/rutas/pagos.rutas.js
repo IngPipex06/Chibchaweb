@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { ErrorDeServicio } from '../../servicios/ErrorDeServicio.js';
 import {
 	agregarMedio,
 	ejecutarCobros,
@@ -12,50 +11,50 @@ import {
 	obtenerComprobante,
 } from '../../servicios/pagos/ServicioDePagos.js';
 import { exigirSesion } from '../middleware/autenticacion.js';
-import { exigirPermiso, exigirTitular } from '../middleware/autorizacion.js';
-
-const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { exigirPermiso } from '../middleware/autorizacion.js';
+import { validarId } from '../middleware/validarId.js';
 
 export const rutasDePagos = Router();
 rutasDePagos.use(exigirSesion);
 
-rutasDePagos.post('/cobros', exigirPermiso('GenerarFactura'), async (req, res) => {
+rutasDePagos.post('/cobros', exigirPermiso('EjecutarCobros'), async (req, res) => {
 	res.status(201).json(await ejecutarCobros());
 });
 
-rutasDePagos.use(exigirTitular);
-rutasDePagos.param('id', (req, res, next, id) => {
-	if (!FORMATO_UUID.test(id)) throw new ErrorDeServicio(404, 'El registro no existe');
-	next();
-});
+// El área de pagos es del titular de la sesión: Cliente o Distribuidor.
+const rutasDelArea = Router();
+rutasDelArea.use(exigirPermiso('GestionarAreaDePagos'));
+rutasDelArea.param('id', validarId('El registro no existe'));
 
-rutasDePagos.get('/', (req, res) => {
+rutasDelArea.get('/', (req, res) => {
 	res.json(listarOpciones());
 });
 
-rutasDePagos.get('/medios', async (req, res) => {
-	res.json(await listarMedios(req.usuarioId));
+rutasDelArea.get('/medios', async (req, res) => {
+	res.json(await listarMedios(req.usuario.id));
 });
-rutasDePagos.post('/medios', async (req, res) => {
-	const resultado = await agregarMedio(req.usuarioId, req.body ?? {});
+rutasDelArea.post('/medios', async (req, res) => {
+	const resultado = await agregarMedio(req.usuario.id, req.body ?? {});
 	res.status(resultado.pendienteDeReconciliacion ? 202 : 201).json(resultado);
 });
-rutasDePagos.put('/medios/:id', async (req, res) => {
-	const resultado = await modificarMedio(req.usuarioId, req.params.id, req.body ?? {});
+rutasDelArea.put('/medios/:id', async (req, res) => {
+	const resultado = await modificarMedio(req.usuario.id, req.params.id, req.body ?? {});
 	res.status(resultado.pendienteDeReconciliacion ? 202 : 200).json(resultado);
 });
-rutasDePagos.delete('/medios/:id', async (req, res) => {
-	await eliminarMedio(req.usuario, req.params.id);
+rutasDelArea.delete('/medios/:id', async (req, res) => {
+	await eliminarMedio(req.usuario.id, req.params.id);
 	res.status(204).end();
 });
 
-rutasDePagos.get('/comprobantes', async (req, res) => {
-	res.json(await listarComprobantes(req.usuarioId));
+rutasDelArea.get('/comprobantes', async (req, res) => {
+	res.json(await listarComprobantes(req.usuario.id));
 });
-rutasDePagos.get('/comprobantes/:id', async (req, res) => {
-	res.json(await obtenerComprobante(req.usuarioId, req.params.id));
+rutasDelArea.get('/comprobantes/:id', async (req, res) => {
+	res.json(await obtenerComprobante(req.usuario.id, req.params.id));
 });
-rutasDePagos.get('/comprobantes/:id/recibo', async (req, res) => {
-	const { factura, contenido } = await exportarComprobante(req.usuarioId, req.params.id);
+rutasDelArea.get('/comprobantes/:id/recibo', async (req, res) => {
+	const { factura, contenido } = await exportarComprobante(req.usuario.id, req.params.id);
 	res.type('application/pdf').attachment(`comprobante-${factura}.pdf`).send(contenido);
 });
+
+rutasDePagos.use(rutasDelArea);

@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AlgoritmoDeCifradoAES256 } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoAES256.js';
-import { AlgoritmoDeCifradoBlowfish } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoBlowfish.js';
+import { AlgoritmoDeCifrado } from '../../../src/dominio/respaldo/AlgoritmoDeCifrado.js';
+import { AlgoritmoDeCifradoARIA256 } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoARIA256.js';
+import { AlgoritmoDeCifradoCamellia256 } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoCamellia256.js';
 import { AlgoritmoDeCifradoChaCha20 } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoChaCha20.js';
-import { AlgoritmoDeCifradoTripleDES } from '../../../src/dominio/respaldo/AlgoritmoDeCifradoTripleDES.js';
 
 const ALGORITMOS = [
 	AlgoritmoDeCifradoAES256,
 	AlgoritmoDeCifradoChaCha20,
-	AlgoritmoDeCifradoBlowfish,
-	AlgoritmoDeCifradoTripleDES,
+	AlgoritmoDeCifradoARIA256,
+	AlgoritmoDeCifradoCamellia256,
 ];
 const TEXTO = 'Respaldo de pago: comprobante Nº 42, señor Ñandú. '.repeat(200);
 
@@ -28,7 +29,7 @@ for (const Algoritmo of ALGORITMOS) {
 	});
 }
 
-for (const Algoritmo of [AlgoritmoDeCifradoAES256, AlgoritmoDeCifradoChaCha20]) {
+for (const Algoritmo of [AlgoritmoDeCifradoAES256, AlgoritmoDeCifradoARIA256, AlgoritmoDeCifradoChaCha20]) {
 	test(`${Algoritmo.name} rechaza un contenido alterado`, () => {
 		const algoritmo = new Algoritmo();
 		const paquete = Buffer.from(algoritmo.cifrar(TEXTO), 'base64');
@@ -36,3 +37,7 @@ for (const Algoritmo of [AlgoritmoDeCifradoAES256, AlgoritmoDeCifradoChaCha20]) 
 		assert.throws(() => algoritmo.descifrar(paquete.toString('base64')));
 	});
 }
+
+test('AlgoritmoDeCifrado es una interfaz y no se instancia', () => {
+	assert.throws(() => new AlgoritmoDeCifrado());
+});

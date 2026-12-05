@@ -3,7 +3,6 @@ export const PLANES = ['Mensual', 'Trimestral', 'Semestral', 'Anual']
 export const FRANQUICIAS = ['Visa', 'Mastercard', 'Diners']
 export const NIVELES = ['Nivel1', 'Nivel2', 'Nivel3']
 export const PRIORIDADES = ['Alta', 'Media', 'Baja']
-export const CATEGORIAS = ['Básico', 'Premium']
 export const TIPOS_DE_PERSONAL = ['Administrador', 'TécnicoDeSoporte']
 export const ESTADOS_DEL_TABLERO = ['Abierto', 'EnProgreso', 'Rezagado-SLAVencido']
 // Fijos por semilla: la API no tiene listado de roles.
@@ -15,13 +14,13 @@ export const PERMISOS = {
   personal: 'GestionarPerfilDePersonalInterno',
   distribuidores: 'GestionarPerfilDeDistribuidores',
   factura: 'GenerarFactura',
+  cobros: 'EjecutarCobros',
   cierre: 'EjecutarCierreMensual',
   migracion: 'MigrarDatosLegados',
 }
 
 // Los valores viajan tal cual; solo cambia cómo se muestran.
 const ETIQUETAS = {
-  Inhabilitado: 'Inactivo',
   EnProgreso: 'En progreso',
   'Rezagado-SLAVencido': 'Rezagado · SLA vencido',
   RevertidoPorErrorEstructural: 'Revertido por error estructural',
