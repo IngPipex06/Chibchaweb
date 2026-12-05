@@ -22,15 +22,38 @@ export function exigirPeríodo(valor) {
 
 const delPeríodo = (fecha, período) => typeof fecha === 'string' && fecha.startsWith(período);
 
-/** Recuperar cargos del titular en el período. El distribuidor no tiene paquete: se le cobran los dominios asignados. */
+const mesesEntre = (desde, hasta) => {
+	const [añoDesde, mesDesde] = desde.split('-').map(Number);
+	const [añoHasta, mesHasta] = hasta.split('-').map(Number);
+	return (añoHasta - añoDesde) * 12 + (mesHasta - mesDesde);
+};
+
+/**
+ * El paquete se paga por adelantado por toda la periodicidad, así que solo se cobra al empezar cada ciclo:
+ * en la primera factura del cliente y cada 1, 3, 6 o 12 meses desde el período de esa factura.
+ * Los meses dentro del ciclo ya quedaron facturados.
+ */
+async function empiezaCiclo(cliente, período) {
+	const facturas = await new FacturaGateway().listarPorTitular(cliente.id);
+	if (facturas.length === 0) return true;
+	const primera = facturas.map((factura) => factura.período).sort()[0];
+	const meses = MESES_POR_PERIODICIDAD[cliente.periodicidadDePago];
+	return ((mesesEntre(primera, período) % meses) + meses) % meses === 0;
+}
+
+/**
+ * Recuperar cargos del titular en el período. El distribuidor no tiene paquete: se le cobran los dominios asignados.
+ * Los dominios de los clientes de un distribuidor se le facturan al distribuidor, no al cliente.
+ */
 async function recuperarCargos(titularId, período) {
 	const cliente = await new ClienteGateway().buscarPorId(titularId);
 	if (cliente) {
-		const dominios = (await new DominioGateway().listarPorCliente(titularId)).filter((dominio) =>
-			delPeríodo(dominio.fechaRegistro, período),
+		const dominios = (await new DominioGateway().listarPorCliente(titularId)).filter(
+			(dominio) => !dominio.distribuidorId && delPeríodo(dominio.fechaRegistro, período),
 		);
+		const meses = MESES_POR_PERIODICIDAD[cliente.periodicidadDePago];
 		return {
-			hosting: TARIFAS.paqueteMensual[cliente.tipoDePaquete] * MESES_POR_PERIODICIDAD[cliente.periodicidadDePago],
+			hosting: (await empiezaCiclo(cliente, período)) ? TARIFAS.paqueteMensual[cliente.tipoDePaquete] * meses : 0,
 			dominios: dominios.length * TARIFAS.dominio,
 			servicios: TARIFAS.servicios,
 		};
