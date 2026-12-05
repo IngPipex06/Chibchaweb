@@ -26,7 +26,7 @@ function rechazarTarjeta(errores) {
 	return new ErrorDeServicio(400, `Tarjeta inválida: ${errores.join(', ')}`, 'tarjeta', { errores });
 }
 
-/** Validar tarjeta (la franquicia es el tipo de tarjeta). Devuelve la fila lista para guardar; el número completo no sale de aquí. */
+/** Validar tarjeta (la franquicia es el tipo de tarjeta). Devuelve la fila lista para guardar; el número completo y el código de seguridad no salen de aquí. */
 export function validarTarjeta(datos) {
 	if (datos === null || typeof datos !== 'object') {
 		throw new ErrorDeServicio(400, 'El campo es obligatorio', 'tarjeta');
@@ -37,6 +37,7 @@ export function validarTarjeta(datos) {
 	const tarjeta = new TARJETAS[datos.franquicia]({
 		numero: exigirTexto(datos.numero, 'tarjeta', 19),
 		fechaExpiración: fechaOpcional(exigirTexto(datos.fechaExpiración, 'tarjeta', 10), 'tarjeta'),
+		códigoDeSeguridad: exigirTexto(datos.códigoDeSeguridad, 'tarjeta', 4),
 	});
 	if (!tarjeta.validar()) throw rechazarTarjeta(tarjeta.motivosDeRechazo);
 	return {

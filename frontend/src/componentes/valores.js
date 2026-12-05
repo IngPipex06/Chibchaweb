@@ -1,6 +1,18 @@
 export const PAQUETES = ['Chibcha-Plata', 'Chibcha-Oro', 'Chibcha-Platino']
 export const PLANES = ['Mensual', 'Trimestral', 'Semestral', 'Anual']
 export const FRANQUICIAS = ['Visa', 'Mastercard', 'Diners']
+export const PREGUNTAS_DE_SEGURIDAD = [
+  '¿Cuál es el nombre de su primera mascota?',
+  '¿En qué ciudad nació su madre?',
+  '¿Cómo se llamaba su colegio de primaria?',
+  '¿Cuál es el nombre de su mejor amigo de la infancia?',
+  '¿Cuál fue su primer trabajo?',
+].map((p) => ({ valor: p, etiqueta: p }))
+export const TIPOS_DE_DOCUMENTO = [
+  { valor: 'CC', etiqueta: 'Cédula de ciudadanía (CC)' },
+  { valor: 'CE', etiqueta: 'Cédula de extranjería (CE)' },
+  { valor: 'Pasaporte', etiqueta: 'Pasaporte' },
+]
 export const NIVELES = ['Nivel1', 'Nivel2', 'Nivel3']
 export const PRIORIDADES = ['Alta', 'Media', 'Baja']
 export const TIPOS_DE_PERSONAL = ['Administrador', 'TécnicoDeSoporte']

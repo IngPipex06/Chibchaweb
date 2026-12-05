@@ -1,5 +1,6 @@
 import { etiqueta } from './valores.js'
 import { LIMITE_ARCHIVO } from './validacion.js'
+import { agruparNumeroDeTarjeta, escribirMesAño } from './formato.js'
 
 // Definición de un campo:
 // { nombre, etiqueta, tipo, obligatorio, formato, max, completo, opciones, ayuda,
@@ -7,6 +8,7 @@ import { LIMITE_ARCHIVO } from './validacion.js'
 // tipo: texto (por defecto), correo, contraseña, fecha, mes, telefono, seleccion,
 //       opciones, area, archivo o titulo (encabezado de bloque).
 
+const FORMATO_AL_ESCRIBIR = { dominio: (v) => v.toLowerCase(), tarjeta: agruparNumeroDeTarjeta, mesAño: escribirMesAño }
 const TIPOS_DE_ENTRADA = { correo: 'email', contraseña: 'password', fecha: 'date', mes: 'month', telefono: 'tel' }
 
 const normalizarOpciones = (opciones = []) =>
@@ -27,7 +29,7 @@ function Campo({ campo, valor, error, alCambiar, desactivado }) {
   if (campo.tipo === 'archivo' && valor) ayuda = `${valor.nombre} · ${(valor.tamaño / 1024).toFixed(1)} KB`
   const descripcion = [error && `${id}-error`, ayuda && `${id}-ayuda`].filter(Boolean).join(' ') || undefined
   const comunes = { id, name: campo.nombre, disabled: desactivado, 'aria-invalid': error ? true : undefined, 'aria-describedby': descripcion }
-  const alEscribir = (e) => alCambiar(campo.nombre, campo.formato === 'dominio' ? e.target.value.toLowerCase() : e.target.value)
+  const alEscribir = (e) => alCambiar(campo.nombre, (FORMATO_AL_ESCRIBIR[campo.formato] ?? ((v) => v))(e.target.value))
 
   let control
   if (campo.tipo === 'seleccion') {

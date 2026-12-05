@@ -3,22 +3,22 @@ import { useNavigate } from 'react-router-dom'
 import { usuarios } from '../../api/servicios.js'
 import { CLAVE_CORREO } from '../../api/sesion.js'
 import { avisoDeError, avisoPendiente } from '../../componentes/avisos.js'
-import { CAMPOS_DE_TARJETA, campoContraseñaNueva, campoCorreo, cuerpoDeTarjeta } from '../../componentes/camposComunes.js'
+import { CAMPOS_DE_TARJETA, campoContraseñaNueva, campoCorreo, campoTipoDocumento, cuerpoDeTarjeta } from '../../componentes/camposComunes.js'
 import { cuentaRegresiva } from '../../componentes/formato.js'
 import Formulario from '../../componentes/Formulario.jsx'
 import { useBloqueo, useEnvio, useFormulario } from '../../componentes/ganchos.js'
 import { Aviso, Pagina, Tarjeta } from '../../componentes/Interfaz.jsx'
-import { PAQUETES, PLANES } from '../../componentes/valores.js'
+import { PAQUETES, PLANES, PREGUNTAS_DE_SEGURIDAD } from '../../componentes/valores.js'
 
 const CAMPOS = [
   { tipo: 'titulo', etiqueta: 'Cuenta' },
   campoCorreo,
   campoContraseñaNueva,
-  { nombre: 'preguntaSeguridad', etiqueta: 'Pregunta de seguridad', obligatorio: true, max: 255, completo: true, ayuda: 'Se usa para recuperar la contraseña.' },
+  { nombre: 'preguntaSeguridad', etiqueta: 'Pregunta de seguridad', obligatorio: true, tipo: 'seleccion', opciones: PREGUNTAS_DE_SEGURIDAD, completo: true, ayuda: 'Se usa para recuperar la contraseña.' },
   { nombre: 'respuestaSeguridad', etiqueta: 'Respuesta de seguridad', obligatorio: true, completo: true },
   { tipo: 'titulo', etiqueta: 'Datos personales' },
   { nombre: 'nombreCompleto', etiqueta: 'Nombre completo', obligatorio: true, max: 255, completo: true, autocompletar: 'name' },
-  { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', obligatorio: true, max: 50 },
+  campoTipoDocumento(),
   { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50 },
   { nombre: 'teléfono', etiqueta: 'Teléfono', tipo: 'telefono', obligatorio: true, max: 30, autocompletar: 'tel' },
   { nombre: 'fechaNacimiento', etiqueta: 'Fecha de nacimiento', tipo: 'fecha', obligatorio: true, formato: 'mayorDeEdad' },

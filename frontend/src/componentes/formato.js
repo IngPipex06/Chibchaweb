@@ -10,6 +10,23 @@ export function fecha(valor) {
 }
 
 // Fechas como 1990-05-20T05:00:00.000Z se recortan a AAAA-MM-DD para mostrar y enviar.
+// Número de tarjeta en grupos: Diners 4-6-4 y las demás de a 4.
+export function agruparNumeroDeTarjeta(texto) {
+  const digitos = String(texto ?? '').replace(/\D/g, '').slice(0, 19)
+  const diners = /^3[68]/.test(digitos) || /^30[0-5]/.test(digitos)
+  const grupos = diners ? [digitos.slice(0, 4), digitos.slice(4, 10), digitos.slice(10, 14)] : digitos.match(/.{1,4}/g) ?? []
+  return grupos.filter(Boolean).join(' ')
+}
+
+// Expiración como en la tarjeta: MM/AA.
+export function escribirMesAño(texto) {
+  const digitos = String(texto ?? '').replace(/\D/g, '').slice(0, 4)
+  return digitos.length > 2 ? `${digitos.slice(0, 2)}/${digitos.slice(2)}` : digitos
+}
+
+// AAAA-MM-DD a MM/AA, para mostrar la fecha guardada.
+export const mesAño = (valor) => (estaVacio(valor) ? '' : `${String(valor).slice(5, 7)}/${String(valor).slice(2, 4)}`)
+
 export const soloFecha = (valor) => (estaVacio(valor) ? '' : String(valor).slice(0, 10))
 
 export const monto = (valor) =>

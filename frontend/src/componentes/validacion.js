@@ -7,6 +7,12 @@ const PERIODO = /^\d{4}-(0[1-9]|1[0-2])$/
 const DOMINIO = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/
 export const LIMITE_ARCHIVO = 5 * 1024 * 1024
 
+// MM/AA al último día de ese mes (AAAA-MM-DD), que es la fecha que se guarda.
+export function finDeMes(texto) {
+  const [mes, año] = texto.split('/').map(Number)
+  return new Date(Date.UTC(2000 + año, mes, 0)).toISOString().slice(0, 10)
+}
+
 function edad(texto) {
   const [anio, mes, dia] = texto.split('-').map(Number)
   const hoy = new Date()
@@ -42,6 +48,18 @@ export function validarValor(campo, valor) {
     case 'dominio':
       if (!DOMINIO.test(texto.toLowerCase()) || texto.length > 253) return 'Ingrese un dominio válido, por ejemplo misitio.com.'
       break
+    case 'tarjeta':
+      if (!/^\d{13,19}$/.test(texto.replace(/\s+/g, ''))) return 'Ingrese solo números, entre 13 y 19 dígitos.'
+      break
+    case 'cvv':
+      if (!/^\d{3}$/.test(texto)) return 'Son 3 dígitos.'
+      break
+    case 'mesAño': {
+      const partes = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(texto)
+      if (!partes) return 'Use el formato MM/AA.'
+      if (finDeMes(texto) < new Date().toLocaleDateString('en-CA')) return 'La tarjeta está vencida.'
+      break
+    }
     case 'mayorDeEdad':
       if (!FECHA.test(texto)) return 'Use el formato AAAA-MM-DD.'
       if (edad(texto) < 18) return 'Debe ser mayor de edad para registrarse.'

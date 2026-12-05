@@ -30,7 +30,7 @@ export default function GestionDePerfiles({ tipo }) {
     const crear = vista.modo === 'crear'
     const tipoDePersonal = tipo === 'personal' ? (crear ? formulario.valores.tipo : vista.tipoDePersonal) : null
     const propio = !crear && tipo === 'personal' && String(vista.ficha.id) === String(perfil.id)
-    const campos = g.campos({ crear, tipoDePersonal, propio })
+    const campos = g.campos({ crear, tipoDePersonal, propio, actual: crear ? null : vista.ficha?.tipoDocumento })
 
     const guardar = () =>
       ejecutar('guardar', async () => {

@@ -17,6 +17,27 @@ export function exigirTexto(valor, campo, maximo = 255) {
 	return valor.trim();
 }
 
+const TIPOS_DE_DOCUMENTO = Object.freeze(['CC', 'CE', 'Pasaporte']);
+
+export const esTipoDeDocumentoDeLaLista = (valor) => TIPOS_DE_DOCUMENTO.includes(String(valor ?? '').trim());
+
+/** Uno de la lista; al editar también se conserva el valor ya guardado (por ejemplo, 'Legado' de la migración). */
+export function exigirTipoDocumento(valor, guardado = null) {
+	const tipo = exigirTexto(valor, 'tipoDocumento', 50);
+	if (!TIPOS_DE_DOCUMENTO.includes(tipo) && tipo !== guardado) {
+		throw new ErrorDeServicio(400, 'El valor no es una opción válida', 'tipoDocumento');
+	}
+	return tipo;
+}
+
+export const PREGUNTAS_DE_SEGURIDAD = Object.freeze([
+	'¿Cuál es el nombre de su primera mascota?',
+	'¿En qué ciudad nació su madre?',
+	'¿Cómo se llamaba su colegio de primaria?',
+	'¿Cuál es el nombre de su mejor amigo de la infancia?',
+	'¿Cuál fue su primer trabajo?',
+]);
+
 export function exigirCorreo(valor) {
 	const correo = exigirTexto(valor, 'correo').toLowerCase();
 	if (!FORMATO_CORREO.test(correo)) {

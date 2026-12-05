@@ -20,12 +20,15 @@ import {
 	persistir,
 } from '../perfiles/ServicioDePerfiles.js';
 import {
+	esTipoDeDocumentoDeLaLista,
 	exigirContraseñaNueva,
 	exigirCorreo,
 	exigirOpcion,
 	exigirTexto,
+	exigirTipoDocumento,
 	exigirValorHasheable,
 	fechaOpcional,
+	PREGUNTAS_DE_SEGURIDAD,
 	textoOpcional,
 } from '../validacion.js';
 
@@ -48,10 +51,10 @@ function validarDirección(datos) {
 	};
 }
 
-function validarDatosDeCliente(datos, { esRegistro }) {
+function validarDatosDeCliente(datos, { esRegistro, tipoGuardado = null }) {
 	return {
 		nombreCompleto: exigirTexto(datos.nombreCompleto, 'nombreCompleto'),
-		tipoDocumento: exigirTexto(datos.tipoDocumento, 'tipoDocumento', 50),
+		tipoDocumento: exigirTipoDocumento(datos.tipoDocumento, tipoGuardado),
 		numeroDocumento: exigirTexto(datos.numeroDocumento, 'numeroDocumento', 50),
 		teléfono: esRegistro
 			? exigirTexto(datos.teléfono, 'teléfono', 30)
@@ -131,7 +134,7 @@ export async function registrarCliente(datos, clave) {
 async function registrar(datos) {
 	const correo = exigirCorreo(datos.correo);
 	const contraseña = exigirContraseñaNueva(datos.contraseña);
-	const pregunta = exigirTexto(datos.preguntaSeguridad, 'preguntaSeguridad');
+	const pregunta = exigirOpcion(datos.preguntaSeguridad, PREGUNTAS_DE_SEGURIDAD, 'preguntaSeguridad');
 	const respuesta = exigirValorHasheable(datos.respuestaSeguridad, 'respuestaSeguridad');
 	const fila = validarDatosDeCliente(datos, { esRegistro: true });
 	const tarjeta = validarTarjeta(datos.tarjeta ?? null);
@@ -180,7 +183,9 @@ export const clientes = {
 
 	async editar(id, datos) {
 		const correo = exigirCorreo(datos.correo);
-		const fila = validarDatosDeCliente(datos, { esRegistro: false });
+		// Solo se lee la ficha si el tipo no es de la lista, para no depender de la base en la edición normal.
+		const tipoGuardado = esTipoDeDocumentoDeLaLista(datos.tipoDocumento) ? null : (await new ClienteGateway().buscarPorId(id))?.tipoDocumento;
+		const fila = validarDatosDeCliente(datos, { esRegistro: false, tipoGuardado });
 		const tarjeta = validarTarjeta(datos.tarjeta ?? null);
 		return persistir({
 			guardar: guardarEdicionDeCliente,

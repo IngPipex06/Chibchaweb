@@ -9,15 +9,15 @@ import { NivelDeServicio } from '../../dominio/soporte/NivelDeServicio.js';
 import { ErrorDeServicio } from '../ErrorDeServicio.js';
 import { ROL_POR_TIPO, exigirRol } from '../controlAcceso/ServicioDeCuentas.js';
 import { cambiarEstado, describirCuenta, exigirFicha, persistir } from '../perfiles/ServicioDePerfiles.js';
-import { exigirContraseñaNueva, exigirCorreo, exigirTexto, textoOpcional } from '../validacion.js';
+import { esTipoDeDocumentoDeLaLista, exigirContraseñaNueva, exigirCorreo, exigirTexto, exigirTipoDocumento, textoOpcional } from '../validacion.js';
 
 const CAMPOS_ÚNICOS = ['correo', 'numeroDocumento'];
 const TIPOS = Object.freeze({ Administrador: 'Administrador', TécnicoDeSoporte: 'TécnicoDeSoporte' });
 
-function validarDatosDeEmpleado(datos) {
+function validarDatosDeEmpleado(datos, tipoGuardado = null) {
 	return {
 		nombreCompleto: exigirTexto(datos.nombreCompleto, 'nombreCompleto'),
-		tipoDocumento: exigirTexto(datos.tipoDocumento, 'tipoDocumento', 50),
+		tipoDocumento: exigirTipoDocumento(datos.tipoDocumento, tipoGuardado),
 		numeroDocumento: exigirTexto(datos.numeroDocumento, 'numeroDocumento', 50),
 		cargo: textoOpcional(datos.cargo, 'cargo', 100),
 		teléfono: textoOpcional(datos.teléfono, 'teléfono', 30),
@@ -121,12 +121,13 @@ export const personal = {
 	},
 
 	async editar(id, datos, solicitante) {
+		const tipoGuardado = esTipoDeDocumentoDeLaLista(datos.tipoDocumento) ? null : (await new EmpleadoGateway().buscarPorId(id))?.tipoDocumento;
 		return persistir({
 			guardar: guardarEdicionDePersonal,
 			datos: {
 				id,
 				correo: exigirCorreo(datos.correo),
-				fila: validarDatosDeEmpleado(datos),
+				fila: validarDatosDeEmpleado(datos, tipoGuardado),
 				rol: datos.rol,
 				nivelDeServicio: datos.nivelDeServicio,
 				solicitante,

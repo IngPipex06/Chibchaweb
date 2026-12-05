@@ -34,9 +34,9 @@ export default function RecuperarContrasena() {
         setPaso({ numero: 2, correo, pregunta: datos.pregunta })
       } catch (error) {
         if (error.estado === 404) {
-          // "La cuenta no admite recuperación de contraseña": se informa y termina.
+          // La cuenta no existe o no está activa: se informa y termina.
           setPaso({ numero: 0 })
-          return setAviso({ ...avisoDeError(error, 'Recuperación no disponible'), acciones: [{ etiqueta: 'Volver a iniciar sesión', primario: true, alHacer: () => navegar('/iniciar-sesion') }] })
+          return setAviso({ ...avisoDeError(error, 'Cuenta no encontrada'), acciones: [{ etiqueta: 'Volver a iniciar sesión', primario: true, alHacer: () => navegar('/iniciar-sesion') }] })
         }
         formularioCorreo.marcarError(error)
         setAviso(avisoDeError(error))
