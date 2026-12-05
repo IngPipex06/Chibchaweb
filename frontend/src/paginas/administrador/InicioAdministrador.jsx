@@ -7,10 +7,10 @@ import { PERMISOS } from '../../componentes/valores.js'
 const GESTIONES = {
   clientes: { titulo: 'Gestión de clientes', texto: 'Crear, editar, inhabilitar y reactivar clientes.', a: '/administrador/clientes' },
   personal: { titulo: 'Gestión de personal', texto: 'Administradores y técnicos de soporte.', a: '/administrador/personal' },
-  distribuidores: { titulo: 'Gestión de distribuidores', texto: 'Perfiles y dominios asignados.', a: '/administrador/distribuidores' },
+  distribuidores: { titulo: 'Gestión de distribuidores', texto: 'Crear, editar e inhabilitar distribuidores.', a: '/administrador/distribuidores' },
 }
 
-// UC5. GET /api/perfiles/gestiones devuelve una lista: ["clientes"], ["distribuidores"]…
+// Inicio del Administrador. GET /api/perfiles/gestiones devuelve una lista: ["clientes"], ["distribuidores"]…
 export default function InicioAdministrador() {
   const { perfil } = useSesion()
   const gestiones = useDatos(() => perfiles.gestiones())
@@ -23,7 +23,7 @@ export default function InicioAdministrador() {
 
   return (
     <Pagina antetitulo="Administrador" titulo={`Hola, ${String(perfil.nombre ?? perfil.correo).split(' ')[0]}`} descripcion={perfil.rol}>
-      <Tarjeta mitad titulo="Gestiones">
+      <Tarjeta mitad titulo="Gestión de perfiles">
         <ConDatos consulta={gestiones}>
           {(lista) => <Accesos items={(Array.isArray(lista) ? lista : []).filter((g) => GESTIONES[g]).map((g) => GESTIONES[g])} />}
         </ConDatos>

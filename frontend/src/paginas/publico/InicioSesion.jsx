@@ -41,9 +41,9 @@ export default function InicioSesion() {
         navegar(INICIO_POR_TIPO[datos.perfil.tipo], { replace: true })
       } catch (error) {
         if (error.datos?.limiteDeIntentosAlcanzado) bloqueo.bloquear(TRES_MINUTOS)
-        // UC2 E3: cuenta inactiva. Se informa y no se ofrece recuperación.
-        if (error.estado === 403) return setAviso(avisoDeError(error, 'Cuenta inactiva'))
-        // UC2 E2: en cada fallo se ofrece recuperar la contraseña.
+        // Cuenta inhabilitada. Se informa y no se ofrece recuperación.
+        if (error.estado === 403) return setAviso(avisoDeError(error, 'Cuenta inhabilitada'))
+        // En cada fallo se ofrece recuperar la contraseña.
         setAviso({
           ...avisoDeError(error, error.estado === 401 ? 'No se pudo iniciar sesión' : undefined),
           acciones: error.datos?.ofrecerRecuperacion ? [{ etiqueta: 'Recuperar contraseña', primario: true, alHacer: () => irARecuperar(correo) }] : [],

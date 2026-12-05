@@ -1,48 +1,68 @@
 import { useState } from 'react'
-import { facturacion, pagos, perfiles } from '../../api/servicios.js'
+import { facturacion, pagos } from '../../api/servicios.js'
 import { useSesion } from '../../api/sesion.js'
-import { avisoDeError } from '../../componentes/avisos.js'
+import { avisoDeError, avisoInfo } from '../../componentes/avisos.js'
 import Dialogo from '../../componentes/Dialogo.jsx'
 import { cantidad, fecha, monto } from '../../componentes/formato.js'
 import Formulario from '../../componentes/Formulario.jsx'
-import { useDatos, useEnvio, useFormulario } from '../../componentes/ganchos.js'
-import { Aviso, Cargando, ErrorDeCarga, Ficha, Pagina, Resumen, Tarjeta } from '../../componentes/Interfaz.jsx'
+import { useEnvio, useFormulario } from '../../componentes/ganchos.js'
+import { Aviso, Ficha, Pagina, Resumen, Tarjeta } from '../../componentes/Interfaz.jsx'
 import { PERMISOS } from '../../componentes/valores.js'
 
-const sinLista = () => Promise.resolve({ datos: [] })
+const CAMPOS_PERIODO = [{ nombre: 'período', etiqueta: 'Período', tipo: 'mes', obligatorio: true, formato: 'periodo', marcador: 'AAAA-MM', completo: true }]
 
-// UC11 y RF4. El titular se elige de los listados que el rol puede consultar (hueco 3).
+// Primero se elige el período; el sistema muestra los titulares con servicios por facturar en él.
 export default function Facturacion() {
   const { perfil } = useSesion()
   const permisos = perfil.permisos ?? []
-  const puedeClientes = permisos.includes(PERMISOS.clientes)
-  const puedeDistribuidores = permisos.includes(PERMISOS.distribuidores)
-  const clientes = useDatos(() => (puedeClientes ? perfiles.clientes.listar() : sinLista()), [puedeClientes])
-  const distribuidores = useDatos(() => (puedeDistribuidores ? perfiles.distribuidores.listar() : sinLista()), [puedeDistribuidores])
+  const puedeCobrar = permisos.includes(PERMISOS.cobros)
+  const formularioPeriodo = useFormulario()
   const formulario = useFormulario()
   const [ocupado, ejecutar] = useEnvio()
   const [aviso, setAviso] = useState(null)
+  const [consulta, setConsulta] = useState(null)
   const [factura, setFactura] = useState(null)
   const [cobros, setCobros] = useState(null)
   const [dialogo, setDialogo] = useState(null)
 
-  const titulares = [
-    ...(clientes.datos ?? []).filter((x) => x.estado === 'Activo').map((x) => ({ valor: String(x.id), id: x.id, etiqueta: `Cliente · ${x.nombreCompleto} (${x.correo})` })),
-    ...(distribuidores.datos ?? []).filter((x) => x.estado === 'Activo').map((x) => ({ valor: String(x.id), id: x.id, etiqueta: `Distribuidor · ${x.razónSocial} (${x.correo})` })),
-  ]
-  const campos = [
-    { nombre: 'titularId', etiqueta: 'Titular', tipo: 'seleccion', obligatorio: true, completo: true, marcador: 'Seleccione un titular', opciones: titulares },
-    { nombre: 'período', etiqueta: 'Período', tipo: 'mes', obligatorio: true, formato: 'periodo', marcador: 'AAAA-MM' },
-  ]
+  const titulares = (consulta?.titulares ?? []).map((t) => ({ valor: String(t.id), id: t.id, etiqueta: `${t.tipo} · ${t.nombre} (${monto(t.total)})` }))
+  const campos = [{ nombre: 'titularId', etiqueta: 'Titular', tipo: 'seleccion', obligatorio: true, completo: true, marcador: 'Seleccione un titular', opciones: titulares }]
+
+  // Sin titulares por facturar el backend responde 404 y se informa.
+  const cargarTitulares = async (período) => {
+    try {
+      const { datos } = await facturacion.titulares(período)
+      setConsulta({ período, titulares: datos ?? [] })
+      return true
+    } catch (error) {
+      setConsulta(null)
+      if (error.estado === 404) setAviso(avisoInfo('Sin titulares por facturar', error.message))
+      else {
+        formularioPeriodo.marcarError(error)
+        setAviso(avisoDeError(error))
+      }
+      return false
+    }
+  }
+
+  const consultar = () =>
+    ejecutar('titulares', async () => {
+      if (!formularioPeriodo.validar(CAMPOS_PERIODO)) return
+      setFactura(null)
+      formulario.reiniciar()
+      if (await cargarTitulares(formularioPeriodo.valores.período)) setAviso(null)
+    })
 
   const generar = () =>
     ejecutar('factura', async () => {
       if (!formulario.validar(campos)) return
       const titular = titulares.find((t) => t.valor === formulario.valores.titularId)
       try {
-        const { datos } = await facturacion.generarFactura(titular?.id ?? formulario.valores.titularId, formulario.valores.período)
+        const { datos } = await facturacion.generarFactura(titular.id, consulta.período)
         setAviso(null)
-        setFactura({ ...datos, titular: titular?.etiqueta })
+        setFactura({ ...datos, titular: titular.etiqueta })
+        formulario.reiniciar()
+        await cargarTitulares(consulta.período)
       } catch (error) {
         formulario.marcarError(error)
         setAviso(avisoDeError(error))
@@ -60,49 +80,38 @@ export default function Facturacion() {
       }
     })
 
-  const errorDeLista = clientes.error ?? distribuidores.error
-  const cargandoListas = clientes.datos === undefined || distribuidores.datos === undefined
-
-  let bloqueDeFactura
-  if (!puedeClientes && !puedeDistribuidores) {
-    bloqueDeFactura = <Aviso tipo="info" titulo="No hay titulares que pueda elegir" texto="Para generar una factura se elige un cliente o un distribuidor, y su rol no tiene permiso para listar ninguno de los dos." />
-  } else if (errorDeLista && cargandoListas) {
-    bloqueDeFactura = <ErrorDeCarga error={errorDeLista} alReintentar={() => { clientes.recargar(); distribuidores.recargar() }} />
-  } else {
-    bloqueDeFactura = (
-      <Tarjeta mitad titulo="Generar factura" nota={puedeClientes && puedeDistribuidores ? '' : 'Solo aparecen los titulares que su rol puede listar.'}>
-        {cargandoListas ? <Cargando /> : (
-          <Formulario campos={campos} formulario={formulario} alEnviar={generar} enviando={ocupado.has('factura')} textoEnviar="Generar factura" textoEnviando="Generando…" />
-        )}
-      </Tarjeta>
-    )
-  }
-
   const cargos = factura?.cargos ?? {}
 
   return (
     <Pagina antetitulo="Administrador" titulo="Facturación y cobros" aviso={aviso} alCerrarAviso={() => setAviso(null)}>
-      {bloqueDeFactura}
-      <Tarjeta
-        mitad
-        titulo="Ejecutar cobros"
-        nota="Recorre los cobros pendientes con el medio de pago de cada titular y muestra cuántos resultaron exitosos, fallidos o sin medio de pago."
-      >
-        <div className="acciones">
-          <button
-            type="button"
-            className="boton boton-primario"
-            disabled={ocupado.has('cobros')}
-            onClick={() => setDialogo({ titulo: 'Ejecutar cobros', texto: 'Se procesarán todos los cobros pendientes.', textoConfirmar: 'Ejecutar', alConfirmar: () => { setDialogo(null); ejecutarCobros() } })}
-          >
-            {ocupado.has('cobros') ? 'Ejecutando…' : 'Ejecutar cobros'}
-          </button>
-        </div>
-        {cobros && <Resumen items={[['Exitosos', cantidad(cobros.exitosos)], ['Fallidos', cantidad(cobros.fallidos)], ['Sin medio de pago', cantidad(cobros.sinMedioDePago)]]} />}
+      <Tarjeta mitad titulo="Generar factura" nota="Elija el período para ver los titulares con servicios por facturar.">
+        <Formulario campos={CAMPOS_PERIODO} formulario={formularioPeriodo} alEnviar={consultar} enviando={ocupado.has('titulares')} textoEnviar="Consultar titulares" textoEnviando="Consultando…" />
+        {consulta && (
+          <Formulario campos={campos} formulario={formulario} alEnviar={generar} enviando={ocupado.has('factura')} textoEnviar="Generar factura" textoEnviando="Generando…" />
+        )}
       </Tarjeta>
+      {puedeCobrar && (
+        <Tarjeta
+          mitad
+          titulo="Ejecutar cobros"
+          nota="Recorre los cobros pendientes con el medio de pago de cada titular y muestra cuántos resultaron exitosos, fallidos o sin medio de pago."
+        >
+          <div className="acciones">
+            <button
+              type="button"
+              className="boton boton-primario"
+              disabled={ocupado.has('cobros')}
+              onClick={() => setDialogo({ titulo: 'Ejecutar cobros', texto: 'Se procesarán todos los cobros pendientes.', textoConfirmar: 'Ejecutar', alConfirmar: () => { setDialogo(null); ejecutarCobros() } })}
+            >
+              {ocupado.has('cobros') ? 'Ejecutando…' : 'Ejecutar cobros'}
+            </button>
+          </div>
+          {cobros && <Resumen items={[['Exitosos', cantidad(cobros.exitosos)], ['Fallidos', cantidad(cobros.fallidos)], ['Sin medio de pago', cantidad(cobros.sinMedioDePago)]]} />}
+        </Tarjeta>
+      )}
       {factura && (
         <>
-          {/* Hueco 5: las facturas no se consultan después. */}
+          {/* Las facturas no se consultan después. */}
           <Aviso tipo="critico" titulo="Este es el único momento en que se ve la factura" texto="Las facturas no se pueden consultar después. Guarde o anote este resultado." />
           <Tarjeta mitad antetitulo="Factura generada" titulo={`Factura ${factura.número ?? factura.numero ?? ''}`}>
             <Ficha pares={[

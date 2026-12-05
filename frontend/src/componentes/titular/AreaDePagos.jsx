@@ -2,7 +2,7 @@ import { pagos } from '../../api/servicios.js'
 import { useDatos } from '../ganchos.js'
 import { Accesos, ConDatos, Pagina, Tarjeta } from '../Interfaz.jsx'
 
-// UC16. GET /api/pagos devuelve ["Métodos de pago", "Comprobantes"].
+// Área de pagos. GET /api/pagos devuelve ["Métodos de pago", "Comprobantes"].
 export default function AreaDePagos({ base }) {
   const opciones = useDatos(() => pagos.opciones())
 

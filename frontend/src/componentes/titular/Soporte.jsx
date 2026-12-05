@@ -8,8 +8,8 @@ import { useDatos, useEnvio, useFormulario } from '../ganchos.js'
 import { Aviso, Celda, ConDatos, Etiqueta, Pagina, Tabla, Tarjeta } from '../Interfaz.jsx'
 import { PRIORIDADES, etiqueta } from '../valores.js'
 
-// UC22. No hay correo ni avisos guardados: el titular ve la solución en sus tickets.
-export default function Soporte({ esCliente, base }) {
+// Enviar solicitud de soporte. Solo el Cliente. No hay correo ni avisos guardados: ve la solución en sus tickets.
+export default function Soporte() {
   const navegar = useNavigate()
   const sitios = useDatos(() => soporte.sitios())
   const tickets = useDatos(() => soporte.tickets())
@@ -31,7 +31,7 @@ export default function Soporte({ esCliente, base }) {
       const sitio = listaDeSitios.find((s) => String(s.id) === v.dominioId)
       try {
         const { datos } = await soporte.abrirTicket({ dominioId: sitio?.id ?? v.dominioId, descripción: v.descripción.trim(), prioridad: v.prioridad })
-        // UC22 paso 11: se muestra el número de ticket.
+        // Se muestra el número de ticket.
         setAviso(avisoOk(`Ticket ${datos?.id ?? ''} creado`, 'Quedó Abierto en Nivel 1. La solución aparecerá en la lista de sus tickets.'))
         formulario.reiniciar()
         tickets.recargar()
@@ -49,8 +49,8 @@ export default function Soporte({ esCliente, base }) {
       <Aviso
         tipo="info"
         titulo="Todavía no puede abrir tickets"
-        texto={`Un ticket se abre sobre uno de sus sitios y su cuenta aún no tiene ninguno.${esCliente ? ' Puede solicitar un dominio en la página de Dominios.' : ' Sus dominios los asigna el Administrador de Canales.'}`}
-        acciones={esCliente ? [{ etiqueta: 'Ir a Dominios', alHacer: () => navegar(`${base}/dominios`) }] : []}
+        texto="Un ticket se abre sobre uno de sus sitios y su cuenta aún no tiene ninguno. Puede solicitar un dominio en la página de Dominios."
+        acciones={[{ etiqueta: 'Ir a Dominios', alHacer: () => navegar('/cliente/dominios') }]}
       />
     )
   } else {
@@ -62,7 +62,7 @@ export default function Soporte({ esCliente, base }) {
   }
 
   return (
-    <Pagina antetitulo={esCliente ? 'Cliente' : 'Distribuidor'} titulo="Soporte" descripcion="Cuando un técnico resuelve su ticket, la solución aparece en esta lista." aviso={aviso} alCerrarAviso={() => setAviso(null)}>
+    <Pagina antetitulo="Cliente" titulo="Soporte" descripcion="Cuando un técnico resuelve su ticket, la solución aparece en esta lista." aviso={aviso} alCerrarAviso={() => setAviso(null)}>
       {bloqueDeApertura}
       <Tarjeta
         titulo="Sus tickets"

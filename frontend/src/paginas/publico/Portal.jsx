@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { INICIO_POR_TIPO, useSesion } from '../../api/sesion.js'
 
-// UC0. No consulta la API ni publica precios: las tarifas de config/tarifas.js son de ejemplo.
+// Portal público. No consulta la API ni publica precios: las tarifas de config/tarifas.js son de ejemplo.
 export default function Portal() {
   const { perfil } = useSesion()
 
@@ -20,8 +20,8 @@ export default function Portal() {
               <Link className="boton boton-primario boton-grande" to={INICIO_POR_TIPO[perfil.tipo]}>Ir a mi módulo</Link>
             ) : (
               <>
-                <Link className="boton boton-primario boton-grande" to="/registro">Registrarme</Link>
-                <Link className="boton boton-secundario boton-grande" to="/iniciar-sesion">Iniciar sesión</Link>
+                <Link className="boton boton-secundario boton-grande" to="/iniciar-sesion">Ya tengo cuenta</Link>
+                <Link className="boton boton-primario boton-grande" to="/registro">Quiero crear mi cuenta</Link>
               </>
             )}
           </div>

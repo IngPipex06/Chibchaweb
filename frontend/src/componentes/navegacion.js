@@ -8,7 +8,7 @@ export function enlacesDelMenu(perfil) {
     return [['Inicio', '/cliente', true], ['Dominios', '/cliente/dominios', true], ['Pagos', '/cliente/pagos', false], ['Soporte', '/cliente/soporte', true]]
   }
   if (perfil.tipo === 'Distribuidor') {
-    return [['Inicio', '/distribuidor', true], ['Pagos', '/distribuidor/pagos', false], ['Soporte', '/distribuidor/soporte', true]]
+    return [['Inicio', '/distribuidor', true], ['Pagos', '/distribuidor/pagos', false]]
   }
   if (perfil.tipo === 'TécnicoDeSoporte') return [['Tablero', '/tecnico', true]]
 

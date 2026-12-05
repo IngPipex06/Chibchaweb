@@ -29,18 +29,14 @@ export const perfiles = {
     reactivar: (id) => pedir('POST', `/perfiles/clientes/${enRuta(id)}/reactivar`),
   },
   personal: gestion('/perfiles/personal'),
-  distribuidores: {
-    ...gestion('/perfiles/distribuidores'),
-    dominios: (id) => pedir('GET', `/perfiles/distribuidores/${enRuta(id)}/dominios`),
-    asignarDominio: (id, nombre) => pedir('POST', `/perfiles/distribuidores/${enRuta(id)}/dominios`, { cuerpo: { nombre } }),
-    quitarDominio: (id, nombre) => pedir('DELETE', `/perfiles/distribuidores/${enRuta(id)}/dominios/${enRuta(nombre)}`),
-  },
+  distribuidores: gestion('/perfiles/distribuidores'),
 }
 
 export const solicitudes = {
   listar: () => pedir('GET', '/solicitudes'),
+  distribuidores: () => pedir('GET', '/solicitudes/distribuidores'),
   obtener: (id) => pedir('GET', `/solicitudes/${enRuta(id)}`),
-  crear: (nombreDominioSolicitado) => pedir('POST', '/solicitudes', { cuerpo: { nombreDominioSolicitado } }),
+  crear: (datos) => pedir('POST', '/solicitudes', { cuerpo: datos }),
   enviar: (id) => pedir('POST', `/solicitudes/${enRuta(id)}/envio`),
   descargarXml: (id) => descargar(`/solicitudes/${enRuta(id)}/xml`, `solicitud-${id}.xml`),
 }
@@ -69,6 +65,7 @@ export const soporte = {
 }
 
 export const facturacion = {
+  titulares: (período) => pedir('GET', '/facturacion/titulares' + consulta({ período })),
   generarFactura: (titularId, período) => pedir('POST', '/facturacion/facturas', { cuerpo: { titularId, período } }),
   ejecutarCierre: (período) => pedir('POST', '/facturacion/cierres', { cuerpo: { período } }),
   descargarCheque: (id) => descargar(`/facturacion/cheques/${enRuta(id)}/pdf`, `cheque-${id}.pdf`),

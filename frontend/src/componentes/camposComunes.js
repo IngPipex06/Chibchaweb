@@ -1,6 +1,6 @@
 import { FRANQUICIAS } from './valores.js'
 
-// Campos compartidos entre medios de pago (UC17) y la gestión de clientes (UC6).
+// Campos compartidos entre medios de pago, el registro y la gestión de clientes.
 export const CAMPOS_DE_TARJETA = [
   { nombre: 'franquicia', etiqueta: 'Franquicia', tipo: 'opciones', opciones: FRANQUICIAS, obligatorio: true, completo: true },
   { nombre: 'numero', etiqueta: 'Número de tarjeta', obligatorio: true, max: 19, teclado: 'numeric', completo: true },

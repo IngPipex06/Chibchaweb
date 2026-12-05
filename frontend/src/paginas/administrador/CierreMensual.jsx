@@ -9,7 +9,7 @@ import { Aviso, Cargando, Celda, Etiqueta, Pagina, Resumen, Tabla, Tarjeta } fro
 
 const CAMPOS = [{ nombre: 'período', etiqueta: 'Período', tipo: 'mes', obligatorio: true, formato: 'periodo', marcador: 'AAAA-MM', completo: true, ayuda: 'Solo se cierran meses que ya terminaron.' }]
 
-// UC12 a UC15. El resultado solo llega al ejecutar (hueco 4).
+// Ejecutar cierre mensual. El resultado solo llega al ejecutar.
 export default function CierreMensual() {
   const formulario = useFormulario()
   const [ocupado, ejecutar] = useEnvio()
@@ -69,11 +69,7 @@ export default function CierreMensual() {
                   <Celda key="d" fuerte texto={r.razónSocial} />,
                   <Etiqueta key="c" valor={r.categoría} />,
                   monto(r.comisión),
-                  r.sinFacturación ? (
-                    <Celda key="n" texto={<Etiqueta valor="sinFacturación" texto="Sin facturación" />} secundario={r.aviso} />
-                  ) : (
-                    r.aviso || 'Sin dato'
-                  ),
+                  r.notificación || 'Sin cambio de categoría',
                 ],
                 acciones: r.chequeId
                   ? [

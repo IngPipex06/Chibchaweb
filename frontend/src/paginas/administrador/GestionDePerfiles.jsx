@@ -10,7 +10,6 @@ import { Celda, ConDatos, Etiqueta, Ficha, Pagina, Tabla, Tarjeta } from '../../
 import { GESTIONES } from './configuracionDeGestiones.js'
 
 const celda = (d, i) => (d.estado !== undefined ? <Etiqueta key={i} valor={d.estado} /> : <Celda key={i} texto={d.texto} secundario={d.secundario} fuerte={d.fuerte} />)
-const CAMPO_DOMINIO = [{ nombre: 'nombre', etiqueta: 'Dominio', obligatorio: true, formato: 'dominio', completo: true, marcador: 'misitio.com', ayuda: 'El dominio debe existir en el sistema.' }]
 
 // Lista, ficha, crear, editar e inhabilitar. El borrado es lógico: se inhabilita, nunca se elimina.
 export default function GestionDePerfiles({ tipo }) {
@@ -100,12 +99,12 @@ export default function GestionDePerfiles({ tipo }) {
           alInhabilitar={(x) =>
             setDialogo({
               titulo: `Inhabilitar a ${g.nombre(x)}`,
-              texto: 'El perfil no se elimina: queda Inactivo y no podrá iniciar sesión.',
+              texto: 'El perfil no se elimina: queda Inhabilitado y no podrá iniciar sesión.',
               textoConfirmar: 'Inhabilitar',
               alConfirmar: async () => {
                 try {
                   await g.api.inhabilitar(x.id)
-                  setAviso(avisoOk('Perfil inhabilitado', `${g.nombre(x)} ahora figura como Inactivo.`))
+                  setAviso(avisoOk('Perfil inhabilitado', `${g.nombre(x)} ahora figura como Inhabilitado.`))
                 } catch (error) {
                   setAviso(avisoDeError(error))
                 }
@@ -126,7 +125,6 @@ export default function GestionDePerfiles({ tipo }) {
             })
           }
         />
-        {g.conDominios && <DominiosDelDistribuidor id={vista.id} setAviso={setAviso} setDialogo={setDialogo} />}
         {dialogo && <Dialogo {...dialogo} alCancelar={() => setDialogo(null)} />}
       </Pagina>
     )
@@ -136,11 +134,11 @@ export default function GestionDePerfiles({ tipo }) {
     <Pagina
       antetitulo="Administrador"
       titulo={g.titulo}
-      descripcion="Los perfiles no se eliminan: se inhabilitan y quedan como Inactivo."
+      descripcion="Los perfiles no se eliminan: se inhabilitan y quedan como Inhabilitado."
       aviso={aviso}
       alCerrarAviso={() => setAviso(null)}
       acciones={
-        <button type="button" className="boton boton-primario" onClick={() => { formulario.reiniciar(g.valoresIniciales ?? {}); setVista({ modo: 'crear' }) }}>
+        <button type="button" className="boton boton-primario" onClick={() => { formulario.reiniciar(); setVista({ modo: 'crear' }) }}>
           Crear {g.singular}
         </button>
       }
@@ -186,7 +184,7 @@ function FichaDePerfil({ g, id, ocupado, alEditar, alInhabilitar, alReactivar })
               {/* Solo los clientes se reactivan. */}
               {g.reactivable && x.estado === 'Inhabilitado' && (
                 <button type="button" className="boton boton-secundario" disabled={ocupado.has(`reactivar-${x.id}`)} onClick={() => alReactivar(x)}>
-                  {ocupado.has(`reactivar-${x.id}`) ? 'Reactivando…' : 'Reactivar'}
+                  {ocupado.has(`reactivar-${x.id}`) ? 'Habilitando…' : 'Habilitar'}
                 </button>
               )}
             </div>
@@ -194,71 +192,5 @@ function FichaDePerfil({ g, id, ocupado, alEditar, alInhabilitar, alReactivar })
         )}
       </ConDatos>
     </Tarjeta>
-  )
-}
-
-function DominiosDelDistribuidor({ id, setAviso, setDialogo }) {
-  const g = GESTIONES.distribuidores
-  const dominios = useDatos(() => g.api.dominios(id), [id])
-  const formulario = useFormulario()
-  const [ocupado, ejecutar] = useEnvio()
-
-  const asignar = () =>
-    ejecutar('asignar', async () => {
-      if (!formulario.validar(CAMPO_DOMINIO)) return
-      const nombre = formulario.valores.nombre.trim()
-      try {
-        await g.api.asignarDominio(id, nombre)
-        setAviso(avisoOk('Dominio asignado', `${nombre} quedó asignado al distribuidor.`))
-        formulario.reiniciar()
-      } catch (error) {
-        formulario.marcarError(error)
-        setAviso(avisoDeError(error))
-      }
-      dominios.recargar()
-    })
-
-  const quitar = (nombre) =>
-    setDialogo({
-      titulo: 'Quitar dominio',
-      texto: `${nombre} dejará de estar asignado a este distribuidor.`,
-      textoConfirmar: 'Quitar',
-      alConfirmar: async () => {
-        try {
-          await g.api.quitarDominio(id, nombre)
-          setAviso(avisoOk('Dominio retirado', `${nombre} ya no está asignado.`))
-        } catch (error) {
-          setAviso(avisoDeError(error))
-        }
-        setDialogo(null)
-        dominios.recargar()
-      },
-    })
-
-  return (
-    <>
-      <Tarjeta mitad titulo="Asignar dominio">
-        <Formulario campos={CAMPO_DOMINIO} formulario={formulario} alEnviar={asignar} enviando={ocupado.has('asignar')} textoEnviar="Asignar" textoEnviando="Asignando…" />
-      </Tarjeta>
-      <Tarjeta mitad titulo="Dominios asignados">
-        <ConDatos consulta={dominios}>
-          {(lista) => (
-            <Tabla
-              etiqueta="Dominios asignados"
-              columnas={['Dominio']}
-              vacio="No tiene dominios asignados."
-              filas={lista.map((d) => {
-                const nombre = typeof d === 'string' ? d : d.nombre
-                return {
-                  clave: nombre,
-                  celdas: [<Celda key="n" fuerte texto={nombre} />],
-                  acciones: [<button key="q" type="button" className="boton boton-secundario boton-pequeno" onClick={() => quitar(nombre)}>Quitar</button>],
-                }
-              })}
-            />
-          )}
-        </ConDatos>
-      </Tarjeta>
-    </>
   )
 }

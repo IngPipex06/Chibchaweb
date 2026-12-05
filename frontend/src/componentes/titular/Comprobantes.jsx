@@ -5,7 +5,7 @@ import { fecha, monto, numeroDeFactura } from '../formato.js'
 import { useDatos, useEnvio } from '../ganchos.js'
 import { Celda, ConDatos, Etiqueta, Ficha, Pagina, Tabla, Tarjeta } from '../Interfaz.jsx'
 
-// UC18. Solo los cobros Exitoso tienen recibo.
+// Consultar comprobantes de pago. Solo los cobros Exitoso tienen recibo.
 export default function Comprobantes() {
   const lista = useDatos(() => pagos.comprobantes())
   const [seleccionado, setSeleccionado] = useState(null)

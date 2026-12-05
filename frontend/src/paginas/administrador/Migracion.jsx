@@ -9,7 +9,7 @@ import { etiqueta } from '../../componentes/valores.js'
 
 const CAMPOS = [{ nombre: 'archivo', etiqueta: 'Archivo CSV', tipo: 'archivo', obligatorio: true, completo: true }]
 
-// Hueco 2: el sistema no lista migraciones. Los id se guardan en este navegador.
+// El sistema no lista migraciones. Los id se guardan en este navegador.
 const CLAVE_MIGRACIONES = 'chibchaweb.migraciones'
 const leerMigraciones = () => {
   try {
@@ -19,7 +19,7 @@ const leerMigraciones = () => {
   }
 }
 
-// UC26 a UC28.
+// Migrar datos legados, pausar y reanudar, y consultar el reporte de inconsistencias.
 export default function Migracion() {
   const formulario = useFormulario()
   const [ocupado, ejecutar] = useEnvio()
@@ -39,7 +39,7 @@ export default function Migracion() {
     })
   }
 
-  // Resultado de iniciar o reanudar: id, estado, posición, migrados, duplicados, inconsistencias.
+  // Resultado de iniciar o reanudar: id, estado, posición, registrosMigrados, duplicadosOmitidos, inconsistencias.
   const procesar = (r, nombreArchivo) => {
     const d = r.datos ?? {}
     if (r.pendiente) {
@@ -47,7 +47,7 @@ export default function Migracion() {
       recordar({ id: d.id, nombreArchivo, interrumpida: true })
       return setAviso({ tipo: 'critico', titulo: 'Carga interrumpida', texto: [d.mensaje, d.id ? `La base de datos cayó a mitad de carga. Reanude la migración ${idCorto(d.id)} cuando vuelva.` : ''].filter(Boolean).join(' ') })
     }
-    recordar({ id: d.id, nombreArchivo, estado: d.estado, migrados: cantidad(d.migrados), duplicados: cantidad(d.duplicados), inconsistencias: cantidad(d.inconsistencias), interrumpida: false })
+    recordar({ id: d.id, nombreArchivo, estado: d.estado, migrados: cantidad(d.registrosMigrados), duplicados: cantidad(d.duplicadosOmitidos), inconsistencias: cantidad(d.inconsistencias), interrumpida: false })
     setResultado(d)
     setAviso(d.estado === 'Completado' ? avisoOk(`Migración ${idCorto(d.id)} completada`, '') : avisoInfo(`Migración ${idCorto(d.id)}: ${etiqueta(d.estado)}`, ''))
   }
@@ -148,7 +148,7 @@ export default function Migracion() {
       </Tarjeta>
       {resultado && (
         <Tarjeta antetitulo="Resultado" titulo={`Migración ${idCorto(resultado.id)}`}>
-          <Resumen items={[['Estado', etiqueta(resultado.estado)], ['Posición', resultado.posición ?? 'Sin dato'], ['Migrados', cantidad(resultado.migrados)], ['Duplicados', cantidad(resultado.duplicados)], ['Inconsistencias', cantidad(resultado.inconsistencias)]]} />
+          <Resumen items={[['Estado', etiqueta(resultado.estado)], ['Posición', resultado.posición ?? 'Sin dato'], ['Migrados', cantidad(resultado.registrosMigrados)], ['Duplicados', cantidad(resultado.duplicadosOmitidos)], ['Inconsistencias', cantidad(resultado.inconsistencias)]]} />
           {resultado.reporteIncompleto && (
             <>
               <Aviso tipo="critico" titulo="El reporte quedó incompleto" texto="Estas entradas no están en el reporte de inconsistencias." />
@@ -166,9 +166,9 @@ function TablaDeEntradas({ etiqueta: nombre, entradas, vacio }) {
   return (
     <Tabla
       etiqueta={nombre}
-      columnas={['Registro original', 'Motivo', 'Fecha']}
+      columnas={['Línea', 'Registro original', 'Reglas incumplidas', 'Fecha']}
       vacio={vacio}
-      filas={entradas.map((e, i) => ({ clave: i, celdas: [comoTexto(e.registroOriginal), e.motivo ?? 'Sin dato', fecha(e.fecha)] }))}
+      filas={entradas.map((e, i) => ({ clave: i, celdas: [e.numeroDeLinea ?? 'Sin dato', comoTexto(e.registroOriginal), (e.reglasIncumplidas ?? []).join('; ') || 'Sin dato', fecha(e.fecha)] }))}
     />
   )
 }

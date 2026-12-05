@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { soporte } from '../../api/servicios.js'
 import { useSesion } from '../../api/sesion.js'
 import { avisoDeError, avisoOk } from '../../componentes/avisos.js'
@@ -8,15 +8,13 @@ import { useDatos, useEnvio } from '../../componentes/ganchos.js'
 import { Celda, ConDatos, Etiqueta, Pagina, Tabla, Tarjeta } from '../../componentes/Interfaz.jsx'
 import { ESTADOS_DEL_TABLERO, PRIORIDADES, etiqueta } from '../../componentes/valores.js'
 
-const UN_MINUTO = 60 * 1000
-
 const OPERACIONES = {
   nota: { titulo: 'Nota de avance', campo: 'Nota', confirmar: 'Guardar nota', texto: 'Se guarda solo la última nota. No cambia el estado del ticket.', llamar: soporte.anotar },
   escalar: { titulo: 'Escalar ticket', campo: 'Motivo', confirmar: 'Escalar', texto: 'El ticket pasa al siguiente nivel y sale de su tablero.', llamar: soporte.escalar },
   resolver: { titulo: 'Resolver ticket', campo: 'Solución', confirmar: 'Resolver', texto: 'El solicitante verá la solución en sus tickets.', llamar: soporte.resolver },
 }
 
-// UC23, UC24 y UC25. El backend entrega los tickets sin resolver del nivel del
+// Gestionar solicitudes de soporte. El backend entrega los tickets sin resolver del nivel del
 // técnico y en orden: primero rezagados, luego prioridad y SLA más antiguo.
 // El front conserva ese orden.
 export default function Tablero() {
@@ -27,20 +25,8 @@ export default function Tablero() {
   const [aviso, setAviso] = useState(null)
   const [dialogo, setDialogo] = useState(null)
 
-  // UC25: un temporizador del backend escala los vencidos cada minuto, así que el
-  // tablero se refresca solo. Con un diálogo abierto no se refresca, para no cerrarlo
-  // ni borrar lo escrito.
-  const hayDialogo = useRef(false)
-  useEffect(() => {
-    hayDialogo.current = Boolean(dialogo)
-  }, [dialogo])
+  // Al consultar el tablero el backend escala primero los vencidos; se actualiza con el botón.
   const { recargar } = tablero
-  useEffect(() => {
-    const temporizador = setInterval(() => {
-      if (!hayDialogo.current && !document.hidden) recargar()
-    }, UN_MINUTO)
-    return () => clearInterval(temporizador)
-  }, [recargar])
 
   const tomar = (t) =>
     ejecutar(`tomar-${t.id}`, async () => {
@@ -122,7 +108,7 @@ export default function Tablero() {
     <Pagina antetitulo="Técnico de soporte" titulo="Tablero de soporte" descripcion={`${perfil.nombre ?? ''} · ${etiqueta(perfil.nivelDeServicio)}`} aviso={aviso} alCerrarAviso={() => setAviso(null)}>
       <Tarjeta
         titulo={`Tickets de ${etiqueta(perfil.nivelDeServicio)}`}
-        nota="Orden del sistema: primero los rezagados, luego por prioridad y por SLA más antiguo. La lista se actualiza cada minuto: un ticket puede cambiar de estado o salir del tablero sin que nadie lo toque."
+        nota="Orden del sistema: primero los rezagados, luego por prioridad y por SLA más antiguo. Al actualizar, los tickets vencidos se escalan antes de mostrarse: un ticket puede cambiar de estado o salir del tablero sin que nadie lo toque."
         acciones={
           <button type="button" className="boton boton-secundario" disabled={tablero.cargando} onClick={recargar}>
             {tablero.cargando ? 'Actualizando…' : 'Actualizar'}
