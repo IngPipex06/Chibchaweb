@@ -20,14 +20,12 @@ const gestion = (base) => ({
   crear: (datos) => pedir('POST', base, { cuerpo: datos }),
   editar: (id, datos) => pedir('PUT', `${base}/${enRuta(id)}`, { cuerpo: datos }),
   inhabilitar: (id) => pedir('POST', `${base}/${enRuta(id)}/inhabilitar`),
+  reactivar: (id) => pedir('POST', `${base}/${enRuta(id)}/reactivar`),
 })
 
 export const perfiles = {
   gestiones: () => pedir('GET', '/perfiles/gestiones'),
-  clientes: {
-    ...gestion('/perfiles/clientes'),
-    reactivar: (id) => pedir('POST', `/perfiles/clientes/${enRuta(id)}/reactivar`),
-  },
+  clientes: gestion('/perfiles/clientes'),
   personal: gestion('/perfiles/personal'),
   distribuidores: gestion('/perfiles/distribuidores'),
 }

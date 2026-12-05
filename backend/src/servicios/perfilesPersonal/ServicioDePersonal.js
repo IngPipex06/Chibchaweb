@@ -9,16 +9,17 @@ import { NivelDeServicio } from '../../dominio/soporte/NivelDeServicio.js';
 import { ErrorDeServicio } from '../ErrorDeServicio.js';
 import { ROL_POR_TIPO, exigirRol } from '../controlAcceso/ServicioDeCuentas.js';
 import { cambiarEstado, describirCuenta, exigirFicha, persistir } from '../perfiles/ServicioDePerfiles.js';
-import { esTipoDeDocumentoDeLaLista, exigirContraseñaNueva, exigirCorreo, exigirTexto, exigirTipoDocumento, textoOpcional } from '../validacion.js';
+import { esTipoDeDocumentoDeLaLista, exigirContraseñaNueva, exigirCorreo, exigirNumeroDocumento, exigirTexto, exigirTipoDocumento, textoOpcional } from '../validacion.js';
 
 const CAMPOS_ÚNICOS = ['correo', 'numeroDocumento'];
 const TIPOS = Object.freeze({ Administrador: 'Administrador', TécnicoDeSoporte: 'TécnicoDeSoporte' });
 
 function validarDatosDeEmpleado(datos, tipoGuardado = null) {
+	const tipoDocumento = exigirTipoDocumento(datos.tipoDocumento, tipoGuardado);
 	return {
 		nombreCompleto: exigirTexto(datos.nombreCompleto, 'nombreCompleto'),
-		tipoDocumento: exigirTipoDocumento(datos.tipoDocumento, tipoGuardado),
-		numeroDocumento: exigirTexto(datos.numeroDocumento, 'numeroDocumento', 50),
+		tipoDocumento,
+		numeroDocumento: exigirNumeroDocumento(datos.numeroDocumento, tipoDocumento),
 		cargo: textoOpcional(datos.cargo, 'cargo', 100),
 		teléfono: textoOpcional(datos.teléfono, 'teléfono', 30),
 	};
@@ -143,6 +144,11 @@ export const personal = {
 		const { usuarioId } = await obtenerEmpleado(id);
 		if (id === solicitante.id) throw new ErrorDeServicio(409, 'No puede inhabilitar su propia cuenta');
 		await cambiarEstado(usuarioId, (cuenta) => cuenta.inhabilitar());
+	},
+
+	async reactivar(id) {
+		const { usuarioId } = await obtenerEmpleado(id);
+		await cambiarEstado(usuarioId, (cuenta) => cuenta.activar());
 	},
 };
 

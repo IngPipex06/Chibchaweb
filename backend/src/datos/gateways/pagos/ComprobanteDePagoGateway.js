@@ -56,7 +56,8 @@ export class ComprobanteDePagoGateway {
 	}
 
 	/**
-	 * Comprobantes de las facturas que paga el titular.
+	 * Comprobantes de las facturas que paga el titular, del más reciente al más antiguo.
+	 * La fecha no lleva hora: en el mismo día desempata el número de factura, que es consecutivo.
 	 * @param {string} titularId
 	 * @returns {Promise<object[]>} Lista de filas
 	 */
@@ -65,7 +66,7 @@ export class ComprobanteDePagoGateway {
 			`SELECT c.* FROM ${this.#tabla} c
 			JOIN factura f ON f."id" = c."facturaId"
 			WHERE f."titularPagadorId" = $1
-			ORDER BY c."fecha" DESC`,
+			ORDER BY c."fecha" DESC, length(f."número") DESC, f."número" DESC`,
 			[titularId],
 		);
 		return rows;

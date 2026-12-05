@@ -23,6 +23,7 @@ import {
 	esTipoDeDocumentoDeLaLista,
 	exigirContraseñaNueva,
 	exigirCorreo,
+	exigirNumeroDocumento,
 	exigirOpcion,
 	exigirTexto,
 	exigirTipoDocumento,
@@ -52,10 +53,11 @@ function validarDirección(datos) {
 }
 
 function validarDatosDeCliente(datos, { esRegistro, tipoGuardado = null }) {
+	const tipoDocumento = exigirTipoDocumento(datos.tipoDocumento, tipoGuardado);
 	return {
 		nombreCompleto: exigirTexto(datos.nombreCompleto, 'nombreCompleto'),
-		tipoDocumento: exigirTipoDocumento(datos.tipoDocumento, tipoGuardado),
-		numeroDocumento: exigirTexto(datos.numeroDocumento, 'numeroDocumento', 50),
+		tipoDocumento,
+		numeroDocumento: exigirNumeroDocumento(datos.numeroDocumento, tipoDocumento),
 		teléfono: esRegistro
 			? exigirTexto(datos.teléfono, 'teléfono', 30)
 			: textoOpcional(datos.teléfono, 'teléfono', 30),

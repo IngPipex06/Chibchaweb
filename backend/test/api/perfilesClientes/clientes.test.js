@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { pool } from '../../../src/config/baseDeDatos.js';
-import { datosDeCliente, iniciar, iniciarSesión, nuevoAdministrador, pedir, terminar, único } from '../ayudante.js';
+import { datosDeCliente, documentoÚnico, iniciar, iniciarSesión, nuevoAdministrador, pedir, terminar, único } from '../ayudante.js';
 
 let token;
 
@@ -54,7 +54,7 @@ test('el tipo de documento es de la lista, y al editar se conserva el valor guar
 	assert.equal(fuera.estado, 400);
 	assert.equal(fuera.cuerpo.campo, 'tipoDocumento');
 
-	const datos = datosDeCliente({ tipoDocumento: 'Pasaporte' });
+	const datos = datosDeCliente({ tipoDocumento: 'Pasaporte', numeroDocumento: `AB${documentoÚnico().slice(0, 7)}` });
 	const { id } = (await pedir('/perfiles/clientes', { método: 'POST', cuerpo: datos, token })).cuerpo;
 	await pool.query(`UPDATE cliente SET "tipoDocumento" = 'Legado' WHERE "id" = $1`, [id]);
 	const conservado = await pedir(`/perfiles/clientes/${id}`, { método: 'PUT', cuerpo: { ...datos, tipoDocumento: 'Legado' }, token });
@@ -78,4 +78,21 @@ test('el registro exige una pregunta de la lista y el código de seguridad de la
 	const r = await pedir('/usuarios/registro', { método: 'POST', cuerpo: sinCódigo });
 	assert.equal(r.estado, 400);
 	assert.equal(r.cuerpo.campo, 'tarjeta');
+});
+
+test('el número de documento sigue la regla de su tipo', async () => {
+	const casos = [
+		['CC', '12345', 400],
+		['CC', '12345678AB', 400],
+		['CE', '12345678901', 400],
+		['Pasaporte', 'AB-12345', 400],
+		['CC', documentoÚnico().slice(0, 8), 201],
+		['Pasaporte', `ab${documentoÚnico().slice(0, 7)}`, 201],
+	];
+	for (const [tipoDocumento, numeroDocumento, estado] of casos) {
+		const r = await pedir('/perfiles/clientes', { método: 'POST', cuerpo: datosDeCliente({ tipoDocumento, numeroDocumento }), token });
+		assert.equal(r.estado, estado, `${tipoDocumento} ${numeroDocumento}`);
+		if (estado === 400) assert.equal(r.cuerpo.campo, 'numeroDocumento');
+		if (tipoDocumento === 'Pasaporte' && estado === 201) assert.equal(r.cuerpo.numeroDocumento, numeroDocumento.toUpperCase());
+	}
 });

@@ -6,8 +6,8 @@ import { PERMISOS } from '../../componentes/valores.js'
 
 const GESTIONES = {
   clientes: { titulo: 'Gestión de clientes', texto: 'Crear, editar, inhabilitar y reactivar clientes.', a: '/administrador/clientes' },
-  personal: { titulo: 'Gestión de personal', texto: 'Administradores y técnicos de soporte.', a: '/administrador/personal' },
-  distribuidores: { titulo: 'Gestión de distribuidores', texto: 'Crear, editar e inhabilitar distribuidores.', a: '/administrador/distribuidores' },
+  personal: { titulo: 'Gestión de personal', texto: 'Administradores y técnicos de soporte: crear, editar, inhabilitar y reactivar.', a: '/administrador/personal' },
+  distribuidores: { titulo: 'Gestión de distribuidores', texto: 'Crear, editar, inhabilitar y reactivar distribuidores.', a: '/administrador/distribuidores' },
 }
 
 // Inicio del Administrador. GET /api/perfiles/gestiones devuelve una lista: ["clientes"], ["distribuidores"]…

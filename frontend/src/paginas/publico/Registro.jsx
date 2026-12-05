@@ -19,7 +19,7 @@ const CAMPOS = [
   { tipo: 'titulo', etiqueta: 'Datos personales' },
   { nombre: 'nombreCompleto', etiqueta: 'Nombre completo', obligatorio: true, max: 255, completo: true, autocompletar: 'name' },
   campoTipoDocumento(),
-  { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50 },
+  { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50, formato: 'documento', ayuda: 'CC y CE: solo números, de 6 a 10 dígitos. Pasaporte: letras y números, de 6 a 9.' },
   { nombre: 'teléfono', etiqueta: 'Teléfono', tipo: 'telefono', obligatorio: true, max: 30, autocompletar: 'tel' },
   { nombre: 'fechaNacimiento', etiqueta: 'Fecha de nacimiento', tipo: 'fecha', obligatorio: true, formato: 'mayorDeEdad' },
   { tipo: 'titulo', etiqueta: 'Servicio' },
