@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Dirección } from '../../../src/dominio/perfiles/Direccion.js';
-import { TarjetaDiners } from '../../../src/dominio/perfiles/TarjetaDiners.js';
-import { TarjetaMastercard } from '../../../src/dominio/perfiles/TarjetaMastercard.js';
-import { TarjetaVisa } from '../../../src/dominio/perfiles/TarjetaVisa.js';
+import { Dirección } from '../../../src/dominio/perfilesClientes/Direccion.js';
+import { TarjetaDiners } from '../../../src/dominio/pagos/TarjetaDiners.js';
+import { TarjetaMastercard } from '../../../src/dominio/pagos/TarjetaMastercard.js';
+import { TarjetaVisa } from '../../../src/dominio/pagos/TarjetaVisa.js';
 
 const VIGENTE = '2099-12-31';
 

@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { ArchivoXML } from '../../../src/dominio/solicitudes/ArchivoXML.js';
 import { EstadoSolicitudDominio } from '../../../src/dominio/solicitudes/EstadoSolicitudDominio.js';
 import { SolicitudDeDominio } from '../../../src/dominio/solicitudes/SolicitudDeDominio.js';
-import { Cliente } from '../../../src/dominio/usuarios/Cliente.js';
+import { Usuario } from '../../../src/dominio/controlAcceso/Usuario.js';
+import { Cliente } from '../../../src/dominio/perfilesClientes/Cliente.js';
 
-const cliente = new Cliente({ correo: 'a@b.co', nombreCompleto: 'Ana', tipoDocumento: 'CC', numeroDocumento: '1' });
+const cliente = new Cliente({ cuenta: new Usuario({ correo: 'a@b.co' }), nombreCompleto: 'Ana', tipoDocumento: 'CC', numeroDocumento: '1' });
 
 test('generarXML deja el archivo en la solicitud, con su versión de formato', () => {
 	const solicitud = new SolicitudDeDominio({
@@ -18,6 +19,7 @@ test('generarXML deja el archivo en la solicitud, con su versión de formato', (
 	assert.equal(solicitud.archivoXML, archivo);
 	assert.equal(archivo.formatoVersión, '1.0');
 	assert.match(archivo.contenido, /<periodo unidad="anios">1<\/periodo>/);
+	assert.match(archivo.contenido, /<correo>a@b.co<\/correo>/);
 });
 
 test('generarXML exige una solicitud guardada y completa', () => {
@@ -26,6 +28,6 @@ test('generarXML exige una solicitud guardada y completa', () => {
 
 test('simularEnvío deja la solicitud Enviada', () => {
 	const solicitud = new SolicitudDeDominio({ archivoXML: new ArchivoXML({ contenido: '<a/>' }) });
-	solicitud.simularEnvío();
+	assert.equal(solicitud.simularEnvío(), true);
 	assert.equal(solicitud.estado, EstadoSolicitudDominio.Enviada);
 });
