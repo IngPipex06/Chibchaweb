@@ -15,9 +15,21 @@ export class GestorDeRespaldoCifrado {
 		this.#id = datos.id ?? null;
 	}
 
+	get algoritmoActivo() {
+		return this.#algoritmoActivo;
+	}
+
+	get archivosDeRespaldo() {
+		return [...this.#archivosDeRespaldo];
+	}
+
+	get id() {
+		return this.#id;
+	}
+
 	/**
 	 * @param {string} datos
-	 * @param {string} origen
+	 * @param {OrigenRespaldo} origen
 	 * @returns {ArchivoDeRespaldoCifrado}
 	 */
 	respaldar(datos, origen) {
@@ -26,10 +38,14 @@ export class GestorDeRespaldoCifrado {
 			fecha: new Date().toISOString(),
 			origen,
 		});
-		this.#archivosDeRespaldo.push(archivo);
+		this.agregarArchivoDeRespaldo(archivo);
 		return archivo;
 	}
 
+	/**
+	 * El algoritmo configurado (configuracion_cifrado); AES256 si no hay ninguno.
+	 * @returns {AlgoritmoDeCifrado}
+	 */
 	#seleccionarAlgoritmo() {
 		this.#algoritmoActivo ??= new AlgoritmoDeCifradoAES256();
 		return this.#algoritmoActivo;
@@ -37,15 +53,22 @@ export class GestorDeRespaldoCifrado {
 
 	/**
 	 * @param {ArchivoDeRespaldoCifrado} archivo
+	 * @returns {boolean}
 	 */
 	agregarArchivoDeRespaldo(archivo) {
+		if (this.#archivosDeRespaldo.includes(archivo)) return false;
 		this.#archivosDeRespaldo.push(archivo);
+		return true;
 	}
 
 	/**
 	 * @param {ArchivoDeRespaldoCifrado} archivo
+	 * @returns {boolean}
 	 */
 	quitarArchivoDeRespaldo(archivo) {
-		this.#archivosDeRespaldo = this.#archivosDeRespaldo.filter((elemento) => elemento !== archivo);
+		const posición = this.#archivosDeRespaldo.indexOf(archivo);
+		if (posición === -1) return false;
+		this.#archivosDeRespaldo.splice(posición, 1);
+		return true;
 	}
 }

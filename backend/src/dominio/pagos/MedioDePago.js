@@ -1,4 +1,4 @@
-import { PasarelaDePagoSimulada } from '../pagos/PasarelaDePagoSimulada.js';
+import { PasarelaDePagoSimulada } from './PasarelaDePagoSimulada.js';
 import { EstadoMedioDePago } from './EstadoMedioDePago.js';
 
 export class MedioDePago {
@@ -21,11 +21,15 @@ export class MedioDePago {
 		this.#fechaExpiración = datos.fechaExpiración ?? null;
 		this.#id = datos.id ?? null;
 		this.#numero = datos.numero ?? null;
-		this.#numeroEnmascarado = datos.numeroEnmascarado ?? this.#enmascarar();
+		this.#numeroEnmascarado = datos.numeroEnmascarado ?? this.#numero?.slice(-4).padStart(this.#numero.length, '*') ?? null;
 	}
 
 	get estado() {
 		return this.#estado;
+	}
+
+	get id() {
+		return this.#id;
 	}
 
 	get fechaExpiración() {
@@ -47,26 +51,40 @@ export class MedioDePago {
 		return this.#numero ?? '';
 	}
 
-	#enmascarar() {
-		return this.#numero === null ? null : this.#numero.slice(-4).padStart(this.#numero.length, '*');
-	}
-
 	/**
 	 * @returns {boolean}
 	 */
 	validar() {
-		const estructuraVálida =
-			this.validarLongitud() && this.validarPrefijo() && this.validarDígitoVerificación();
-		const vigente = this.validarVigencia();
+		this.limpiarMotivosDeRechazo();
 		if (!new PasarelaDePagoSimulada().autorizar(this)) {
-			this.#motivosDeRechazo = ['franquicia no aceptada'];
+			this.agregarMotivoDeRechazo('franquicia no aceptada');
 			return false;
 		}
-		this.#motivosDeRechazo = [
-			...(estructuraVálida ? [] : ['número incorrecto']),
-			...(vigente ? [] : ['vencida']),
-		];
+		if (!(this.validarLongitud() && this.validarPrefijo() && this.validarDígitoVerificación())) {
+			this.agregarMotivoDeRechazo('número incorrecto');
+		}
+		if (!this.validarVigencia()) this.agregarMotivoDeRechazo('vencida');
 		return this.#motivosDeRechazo.length === 0;
+	}
+
+	/**
+	 * @protected
+	 * @param {string} motivo
+	 * @returns {boolean}
+	 */
+	agregarMotivoDeRechazo(motivo) {
+		if (this.#motivosDeRechazo.includes(motivo)) return false;
+		this.#motivosDeRechazo.push(motivo);
+		return true;
+	}
+
+	/**
+	 * @protected
+	 * @returns {boolean}
+	 */
+	limpiarMotivosDeRechazo() {
+		this.#motivosDeRechazo = [];
+		return true;
 	}
 
 	/**

@@ -1,15 +1,13 @@
 import { cifrarTexto, descifrarTexto } from '../../config/cifrado.js';
 import { AlgoritmoDeCifrado } from './AlgoritmoDeCifrado.js';
 
-const ESPECIFICACION = { nombre: 'bf-cbc', longitudClave: 32, longitudIv: 8, autenticado: false };
-
-export class AlgoritmoDeCifradoBlowfish extends AlgoritmoDeCifrado {
+export class AlgoritmoDeCifradoARIA256 extends AlgoritmoDeCifrado {
 	/**
 	 * @param {string} datos
 	 * @returns {string}
 	 */
 	cifrar(datos) {
-		return cifrarTexto(ESPECIFICACION, datos);
+		return cifrarTexto({ nombre: 'aria-256-gcm', longitudClave: 32, longitudIv: 12, autenticado: true }, datos);
 	}
 
 	/**
@@ -17,6 +15,6 @@ export class AlgoritmoDeCifradoBlowfish extends AlgoritmoDeCifrado {
 	 * @returns {string}
 	 */
 	descifrar(datos) {
-		return descifrarTexto(ESPECIFICACION, datos);
+		return descifrarTexto({ nombre: 'aria-256-gcm', longitudClave: 32, longitudIv: 12, autenticado: true }, datos);
 	}
 }

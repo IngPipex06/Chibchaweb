@@ -1,46 +1,28 @@
-import { devolverACola, EstadoTicket } from './EstadoTicket.js';
+import { EstadoTicket } from './EstadoTicket.js';
 import { TicketEnProgreso } from './TicketEnProgreso.js';
 import { TicketRezagado } from './TicketRezagado.js';
 
 export class TicketAbierto extends EstadoTicket {
 	/**
 	 * @param {Ticket} ticket
-	 * @param {string} motivo
-	 */
-	escalarManualmente(ticket, motivo) {
-	}
-
-	/**
-	 * @param {Ticket} ticket
-	 */
-	escalarPorVencimiento(ticket) {
-		devolverACola(ticket);
-		ticket.cambiarEstado(new TicketRezagado());
-	}
-
-	/**
-	 * @param {Ticket} ticket
-	 * @param {string} nota
-	 * @returns {boolean}
-	 */
-	registrarNota(ticket, nota) {
-		return false;
-	}
-
-	/**
-	 * @param {Ticket} ticket
-	 * @param {string} solución
-	 */
-	resolver(ticket, solución) {
-	}
-
-	/**
-	 * @param {Ticket} ticket
 	 * @param {TécnicoDeSoporte} técnico
+	 * @returns {boolean}
 	 */
 	tomar(ticket, técnico) {
 		ticket.técnicoAsignado = técnico;
 		ticket.fechaToma = new Date();
-		ticket.cambiarEstado(new TicketEnProgreso());
+		return ticket.cambiarEstado(new TicketEnProgreso());
+	}
+
+	/**
+	 * @param {Ticket} ticket
+	 * @returns {boolean}
+	 */
+	escalarPorVencimiento(ticket) {
+		ticket.nivelActual = ticket.nivelActual.siguiente();
+		ticket.técnicoAsignado = null;
+		ticket.fechaToma = null;
+		ticket.fechaInicioSLA = new Date();
+		return ticket.cambiarEstado(new TicketRezagado());
 	}
 }

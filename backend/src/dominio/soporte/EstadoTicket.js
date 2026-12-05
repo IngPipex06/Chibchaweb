@@ -1,31 +1,28 @@
-import { NivelDeServicio } from './NivelDeServicio.js';
-
-/** Efecto común de los dos escalamientos; en Nivel 3 el ticket no sube más. */
-export function devolverACola(ticket) {
-	ticket.nivelActual = ticket.nivelActual.siguiente();
-	ticket.técnicoAsignado = null;
-	ticket.fechaToma = null;
-	ticket.fechaInicioSLA = new Date();
-}
-
-export function puedeSubirDeNivel(ticket) {
-	return ticket.nivelActual !== NivelDeServicio.Nivel3;
-}
-
+/**
+ * Estado del ticket (patrón State). Por defecto ninguna operación aplica y
+ * devuelve falso; cada estado redefine solo las que admite.
+ */
 export class EstadoTicket {
-	/**
-	 * @param {Ticket} ticket
-	 * @param {string} motivo
-	 */
-	escalarManualmente(ticket, motivo) {
-		throw new Error('EstadoTicket.escalarManualmente() no implementado');
+	constructor() {
+		if (new.target === EstadoTicket) throw new Error('EstadoTicket es abstracta');
 	}
 
 	/**
 	 * @param {Ticket} ticket
+	 * @param {TécnicoDeSoporte} técnico
+	 * @returns {boolean}
 	 */
-	escalarPorVencimiento(ticket) {
-		throw new Error('EstadoTicket.escalarPorVencimiento() no implementado');
+	tomar(ticket, técnico) {
+		return false;
+	}
+
+	/**
+	 * @param {Ticket} ticket
+	 * @param {string} solución
+	 * @returns {boolean}
+	 */
+	resolver(ticket, solución) {
+		return false;
 	}
 
 	/**
@@ -34,22 +31,23 @@ export class EstadoTicket {
 	 * @returns {boolean}
 	 */
 	registrarNota(ticket, nota) {
-		throw new Error('EstadoTicket.registrarNota() no implementado');
+		return false;
 	}
 
 	/**
 	 * @param {Ticket} ticket
-	 * @param {string} solución
+	 * @param {string} motivo
+	 * @returns {boolean}
 	 */
-	resolver(ticket, solución) {
-		throw new Error('EstadoTicket.resolver() no implementado');
+	escalarManualmente(ticket, motivo) {
+		return false;
 	}
 
 	/**
 	 * @param {Ticket} ticket
-	 * @param {TécnicoDeSoporte} técnico
+	 * @returns {boolean}
 	 */
-	tomar(ticket, técnico) {
-		throw new Error('EstadoTicket.tomar() no implementado');
+	escalarPorVencimiento(ticket) {
+		return false;
 	}
 }

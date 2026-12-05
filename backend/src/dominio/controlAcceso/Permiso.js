@@ -12,6 +12,14 @@ export class Permiso {
 		this.#nombre = datos.nombre ?? null;
 	}
 
+	get descripción() {
+		return this.#descripción;
+	}
+
+	get id() {
+		return this.#id;
+	}
+
 	get nombre() {
 		return this.#nombre;
 	}

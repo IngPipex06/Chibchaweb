@@ -1,13 +1,6 @@
 import { NivelDeServicio } from './NivelDeServicio.js';
 import { Prioridad } from './Prioridad.js';
 
-const HORAS_DE_PLAZO = Object.freeze({
-	[Prioridad.Alta]: 2,
-	[Prioridad.Media]: 24,
-	[Prioridad.Baja]: 48,
-});
-const MILISEGUNDOS_POR_HORA = 60 * 60 * 1000;
-
 export class Ticket {
 	#descripción;
 	#dominio;
@@ -44,8 +37,20 @@ export class Ticket {
 		this.#técnicoAsignado = datos.técnicoAsignado ?? null;
 	}
 
+	get descripción() {
+		return this.#descripción;
+	}
+
+	get dominio() {
+		return this.#dominio;
+	}
+
 	get estado() {
 		return this.#estado;
+	}
+
+	get fechaCreación() {
+		return this.#fechaCreación;
 	}
 
 	get fechaInicioSLA() {
@@ -62,6 +67,10 @@ export class Ticket {
 
 	set fechaToma(valor) {
 		this.#fechaToma = valor;
+	}
+
+	get id() {
+		return this.#id;
 	}
 
 	get motivoEscalamiento() {
@@ -88,6 +97,14 @@ export class Ticket {
 		this.#notaDeAvance = valor;
 	}
 
+	get prioridad() {
+		return this.#prioridad;
+	}
+
+	get solicitante() {
+		return this.#solicitante;
+	}
+
 	get solución() {
 		return this.#solución;
 	}
@@ -106,20 +123,26 @@ export class Ticket {
 
 	/**
 	 * @param {EstadoTicket} nuevo
+	 * @returns {boolean}
 	 */
 	cambiarEstado(nuevo) {
 		this.#estado = nuevo;
+		return true;
 	}
 
 	/**
 	 * @param {string} motivo
+	 * @returns {boolean}
 	 */
 	escalarManualmente(motivo) {
-		this.#estado.escalarManualmente(this, motivo);
+		return this.#estado.escalarManualmente(this, motivo);
 	}
 
+	/**
+	 * @returns {boolean}
+	 */
 	escalarPorVencimiento() {
-		this.#estado.escalarPorVencimiento(this);
+		return this.#estado.escalarPorVencimiento(this);
 	}
 
 	/**
@@ -127,7 +150,8 @@ export class Ticket {
 	 */
 	estáVencido() {
 		const transcurrido = Date.now() - this.#fechaInicioSLA.getTime();
-		return transcurrido >= HORAS_DE_PLAZO[this.#prioridad] * MILISEGUNDOS_POR_HORA;
+		const horasDePlazo = { [Prioridad.Alta]: 2, [Prioridad.Media]: 24, [Prioridad.Baja]: 48 }[this.#prioridad];
+		return transcurrido >= horasDePlazo * 60 * 60 * 1000;
 	}
 
 	/**
@@ -140,15 +164,17 @@ export class Ticket {
 
 	/**
 	 * @param {string} solución
+	 * @returns {boolean}
 	 */
 	resolver(solución) {
-		this.#estado.resolver(this, solución);
+		return this.#estado.resolver(this, solución);
 	}
 
 	/**
 	 * @param {TécnicoDeSoporte} técnico
+	 * @returns {boolean}
 	 */
 	tomar(técnico) {
-		this.#estado.tomar(this, técnico);
+		return this.#estado.tomar(this, técnico);
 	}
 }

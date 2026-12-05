@@ -1,14 +1,7 @@
 import { EstadoFactura } from './EstadoFactura.js';
 
-const PLAZO_DE_PAGO_EN_DIAS = 30;
-
-export function formatearFecha(fecha) {
-	const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-	const día = String(fecha.getDate()).padStart(2, '0');
-	return `${fecha.getFullYear()}-${mes}-${día}`;
-}
-
 export class Factura {
+	#comprobantesDePago;
 	#estado;
 	#fechaEmisión;
 	#fechaVencimiento;
@@ -22,6 +15,7 @@ export class Factura {
 	#período;
 
 	constructor(datos = {}) {
+		this.#comprobantesDePago = datos.comprobantesDePago ?? [];
 		this.#estado = datos.estado ?? EstadoFactura.Pendiente;
 		this.#fechaEmisión = datos.fechaEmisión ?? null;
 		this.#fechaVencimiento = datos.fechaVencimiento ?? null;
@@ -30,6 +24,10 @@ export class Factura {
 		this.#número = datos.número ?? null;
 		this.#pagador = datos.pagador ?? null;
 		this.#período = datos.período ?? null;
+	}
+
+	get comprobantesDePago() {
+		return [...this.#comprobantesDePago];
 	}
 
 	get estado() {
@@ -42,6 +40,10 @@ export class Factura {
 
 	get fechaVencimiento() {
 		return this.#fechaVencimiento;
+	}
+
+	get id() {
+		return this.#id;
 	}
 
 	get monto() {
@@ -61,13 +63,45 @@ export class Factura {
 	}
 
 	/**
-	 * UC11, pasos 7 y 8: estado pendiente, fecha de emisión y vencimiento.
+	 * Estado pendiente, fecha de emisión y vencimiento a 30 días.
+	 * @returns {boolean}
 	 */
 	emitir() {
 		const hoy = new Date();
-		const vencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + PLAZO_DE_PAGO_EN_DIAS);
+		const vencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 30);
 		this.#estado = EstadoFactura.Pendiente;
-		this.#fechaEmisión = formatearFecha(hoy);
-		this.#fechaVencimiento = formatearFecha(vencimiento);
+		this.#fechaEmisión = hoy.toLocaleDateString('sv-SE');
+		this.#fechaVencimiento = vencimiento.toLocaleDateString('sv-SE');
+		return true;
+	}
+
+	/**
+	 * @returns {boolean} falso si ya estaba pagada
+	 */
+	marcarPagada() {
+		if (this.#estado === EstadoFactura.Pagada) return false;
+		this.#estado = EstadoFactura.Pagada;
+		return true;
+	}
+
+	/**
+	 * @param {ComprobanteDePago} comprobante
+	 * @returns {boolean}
+	 */
+	agregarComprobanteDePago(comprobante) {
+		if (this.#comprobantesDePago.includes(comprobante)) return false;
+		this.#comprobantesDePago.push(comprobante);
+		return true;
+	}
+
+	/**
+	 * @param {ComprobanteDePago} comprobante
+	 * @returns {boolean}
+	 */
+	quitarComprobanteDePago(comprobante) {
+		const posición = this.#comprobantesDePago.indexOf(comprobante);
+		if (posición === -1) return false;
+		this.#comprobantesDePago.splice(posición, 1);
+		return true;
 	}
 }

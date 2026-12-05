@@ -41,14 +41,31 @@ export class Dirección {
 	validarFormato() {
 		const textoValido = (valor, maximo) =>
 			typeof valor === 'string' && valor.trim() !== '' && valor.length <= maximo;
-		this.#erroresDeFormato = [
-			...(textoValido(this.#calle, 255) ? [] : ['calle inválida']),
-			...(textoValido(this.#ciudad, 100) ? [] : ['ciudad inválida']),
-			...(textoValido(this.#departamentoOPaís, 100) ? [] : ['departamento o país inválido']),
-			...(textoValido(this.#códigoPostal, 20) && /^[\p{L}\d -]+$/u.test(this.#códigoPostal)
-				? []
-				: ['código postal inválido']),
-		];
+		this.#limpiarErroresDeFormato();
+		if (!textoValido(this.#calle, 255)) this.#agregarErrorDeFormato('calle inválida');
+		if (!textoValido(this.#ciudad, 100)) this.#agregarErrorDeFormato('ciudad inválida');
+		if (!textoValido(this.#departamentoOPaís, 100)) this.#agregarErrorDeFormato('departamento o país inválido');
+		if (!(textoValido(this.#códigoPostal, 20) && /^[\p{L}\d -]+$/u.test(this.#códigoPostal))) {
+			this.#agregarErrorDeFormato('código postal inválido');
+		}
 		return this.#erroresDeFormato.length === 0;
+	}
+
+	/**
+	 * @param {string} error
+	 * @returns {boolean}
+	 */
+	#agregarErrorDeFormato(error) {
+		if (this.#erroresDeFormato.includes(error)) return false;
+		this.#erroresDeFormato.push(error);
+		return true;
+	}
+
+	/**
+	 * @returns {boolean}
+	 */
+	#limpiarErroresDeFormato() {
+		this.#erroresDeFormato = [];
+		return true;
 	}
 }

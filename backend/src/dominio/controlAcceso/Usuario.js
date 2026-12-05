@@ -1,4 +1,4 @@
-import { compararHash, generarHash } from '../../config/hash.js';
+import bcrypt from 'bcrypt';
 import { EstadoUsuario } from './EstadoUsuario.js';
 
 export class Usuario {
@@ -10,14 +10,15 @@ export class Usuario {
 	 */
 	#id;
 	#preguntaDeSeguridad;
+	#rol;
 
 	constructor(datos = {}) {
-		if (new.target === Usuario) throw new Error('Usuario es abstracta');
 		this.#contraseña = datos.contraseña ?? null;
 		this.#correo = datos.correo ?? null;
 		this.#estado = datos.estado ?? EstadoUsuario.Activo;
 		this.#id = datos.id ?? null;
 		this.#preguntaDeSeguridad = datos.preguntaDeSeguridad ?? null;
+		this.#rol = datos.rol ?? null;
 	}
 
 	get contraseña() {
@@ -40,26 +41,44 @@ export class Usuario {
 		return this.#preguntaDeSeguridad;
 	}
 
-	activar() {
-		this.#estado = EstadoUsuario.Activo;
-	}
-
-	inhabilitar() {
-		this.#estado = EstadoUsuario.Inhabilitado;
+	get rol() {
+		return this.#rol;
 	}
 
 	/**
+	 * @returns {boolean} falso si ya estaba activo
+	 */
+	activar() {
+		if (this.#estado === EstadoUsuario.Activo) return false;
+		this.#estado = EstadoUsuario.Activo;
+		return true;
+	}
+
+	/**
+	 * @returns {boolean} falso si ya estaba inhabilitado
+	 */
+	inhabilitar() {
+		if (this.#estado === EstadoUsuario.Inhabilitado) return false;
+		this.#estado = EstadoUsuario.Inhabilitado;
+		return true;
+	}
+
+	/**
+	 * Compara con el hash guardado (bcrypt).
 	 * @param {string} contraseña
-	 * @returns {Promise<boolean>}
+	 * @returns {boolean}
 	 */
 	iniciarSesión(contraseña) {
-		return compararHash(contraseña, this.#contraseña);
+		return bcrypt.compareSync(contraseña, this.#contraseña);
 	}
 
 	/**
+	 * Guarda el hash de la nueva contraseña (bcrypt).
 	 * @param {string} nueva
+	 * @returns {boolean}
 	 */
-	async restablecerContraseña(nueva) {
-		this.#contraseña = await generarHash(nueva);
+	restablecerContraseña(nueva) {
+		this.#contraseña = bcrypt.hashSync(nueva, 12);
+		return true;
 	}
 }

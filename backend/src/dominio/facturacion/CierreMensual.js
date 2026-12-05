@@ -1,5 +1,4 @@
 import { Cheque } from './Cheque.js';
-import { Comisión } from './Comision.js';
 
 export class CierreMensual {
 	#comisiones;
@@ -9,49 +8,61 @@ export class CierreMensual {
 	 */
 	#id;
 	#período;
-	/**
-	 * Lo que arma el servicio antes de `ejecutar`, pares de distribuidor y monto facturado. Solo en memoria.
-	 */
-	#pendientes;
 
 	constructor(datos = {}) {
 		this.#comisiones = datos.comisiones ?? [];
 		this.#fechaEjecución = datos.fechaEjecución ?? null;
 		this.#id = datos.id ?? null;
-		this.#pendientes = datos.pendientes ?? [];
 		this.#período = datos.período ?? null;
 	}
 
 	get comisiones() {
-		return this.#comisiones;
+		return [...this.#comisiones];
+	}
+
+	get fechaEjecución() {
+		return this.#fechaEjecución;
+	}
+
+	get id() {
+		return this.#id;
+	}
+
+	get período() {
+		return this.#período;
 	}
 
 	/**
-	 * UC12, por cada distribuidor en orden: UC13, UC14 y UC15.
+	 * Ejecutar cierre mensual: con las categorías y comisiones ya calculadas, genera el cheque
+	 * solo cuando la comisión es mayor que cero y registra el cierre.
+	 * @returns {boolean}
 	 */
 	ejecutar() {
-		for (const { distribuidor, montoFacturado } of this.#pendientes) {
-			distribuidor.recalcularCategoría();
-			const comisión = new Comisión({ período: this.#período, montoFacturado });
-			comisión.calcular(distribuidor);
-			const cheque = new Cheque();
-			cheque.generar(comisión);
-			comisión.cheque = cheque;
-			this.agregarComisión(comisión);
+		for (const comisión of this.#comisiones) {
+			if (comisión.monto > 0) new Cheque().generar(comisión);
 		}
+		this.#fechaEjecución = new Date().toLocaleDateString('sv-SE');
+		return true;
 	}
 
 	/**
 	 * @param {Comisión} comisión
+	 * @returns {boolean}
 	 */
 	agregarComisión(comisión) {
+		if (this.#comisiones.includes(comisión)) return false;
 		this.#comisiones.push(comisión);
+		return true;
 	}
 
 	/**
 	 * @param {Comisión} comisión
+	 * @returns {boolean}
 	 */
 	quitarComisión(comisión) {
-		this.#comisiones = this.#comisiones.filter((elemento) => elemento !== comisión);
+		const posición = this.#comisiones.indexOf(comisión);
+		if (posición === -1) return false;
+		this.#comisiones.splice(posición, 1);
+		return true;
 	}
 }

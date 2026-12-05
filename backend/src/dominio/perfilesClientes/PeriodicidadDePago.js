@@ -1,4 +1,4 @@
-export const PlanDePago = Object.freeze({
+export const PeriodicidadDePago = Object.freeze({
 	Mensual: 'Mensual',
 	Trimestral: 'Trimestral',
 	Semestral: 'Semestral',

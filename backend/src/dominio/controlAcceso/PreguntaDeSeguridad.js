@@ -1,4 +1,4 @@
-import { compararHash } from '../../config/hash.js';
+import bcrypt from 'bcrypt';
 
 export class PreguntaDeSeguridad {
 	#pregunta;
@@ -15,9 +15,9 @@ export class PreguntaDeSeguridad {
 
 	/**
 	 * @param {string} intento
-	 * @returns {Promise<boolean>}
+	 * @returns {boolean}
 	 */
 	validarRespuesta(intento) {
-		return compararHash(intento, this.#respuesta);
+		return bcrypt.compareSync(intento, this.#respuesta);
 	}
 }
