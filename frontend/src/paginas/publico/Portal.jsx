@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { INICIO_POR_TIPO, useSesion } from '../../api/sesion.js'
-import cwLogo from '../../assets/CWLogo.jpg'
 
 // Portal público. No consulta la API ni publica precios: las tarifas de config/tarifas.js son de ejemplo.
 export default function Portal() {
@@ -126,19 +125,6 @@ export default function Portal() {
             </div>
             <h4>Cuentas</h4>
             <p>Los clientes se registran aquí. Distribuidores y personal reciben su cuenta de un administrador.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Sello de Marca Oficial ChibchaWeb */}
-      <section className="portal-sello-seccion">
-        <div className="portal-sello-tarjeta">
-          <img src={cwLogo} alt="Sello Oficial ChibchaWeb" className="portal-sello-logo" />
-          <div className="portal-sello-texto">
-            <h3>Sello de Calidad ChibchaWeb</h3>
-            <p>
-              Inspirados en la ingeniería y metalurgia orfebre de la cultura Muisca, ofrecemos una plataforma de alojamiento robusta, confiable y segura respaldada por los más altos estándares tecnológicos.
-            </p>
           </div>
         </div>
       </section>
