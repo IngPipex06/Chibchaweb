@@ -25,3 +25,6 @@ IA/
 *.njsproj
 *.sln
 *.sw?
+
+# Exportación de EA, solo para ordenar (no se versiona)
+_importar-ea/
