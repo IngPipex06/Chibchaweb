@@ -1,25 +1,49 @@
--- Los roles son los subroles de Administrador de los casos de uso.
-INSERT INTO rol ("id", "nombre") VALUES
-	(gen_random_uuid(), 'Administrador de Clientes'),
-	(gen_random_uuid(), 'Administrador de Personal'),
-	(gen_random_uuid(), 'Administrador de Canales');
+INSERT INTO rol ("nombre") VALUES
+	('Cliente'),
+	('Distribuidor'),
+	('Técnico de Soporte'),
+	('Administrador de Clientes'),
+	('Administrador de Personal'),
+	('Administrador de Canales');
 
-INSERT INTO permiso ("id", "rolId", "nombre", "descripcion")
-SELECT gen_random_uuid(), r."id", p."nombre", p."descripcion"
+INSERT INTO permiso ("nombre", "descripcion") VALUES
+	('GestionarPerfilDeClientes', 'Alta, edición, inhabilitación y consulta de clientes'),
+	('GestionarPerfilDePersonalInterno', 'Alta, edición, inhabilitación y consulta del personal interno'),
+	('GestionarPerfilDeDistribuidores', 'Alta, edición, inhabilitación y consulta de distribuidores'),
+	('GenerarFactura', 'Emisión de la factura de un titular'),
+	('EjecutarCobros', 'Cobro de las facturas pendientes'),
+	('EjecutarCierreMensual', 'Cierre mensual de distribuidores'),
+	('MigrarDatosLegados', 'Migración de datos del sistema legado'),
+	('SolicitarDominio', 'Solicitud de un dominio'),
+	('GestionarAreaDePagos', 'Medios de pago y comprobantes del titular'),
+	('EnviarSolicitudDeSoporte', 'Solicitud de soporte sobre un sitio'),
+	('GestionarSolicitudesDeSoporte', 'Atención de las solicitudes de soporte');
+
+INSERT INTO rol_permiso ("rolId", "permisoId")
+SELECT r."id", p."id"
 FROM (VALUES
-	('Administrador de Clientes', 'GestionarPerfilDeClientes', 'UC6: alta, edición, inhabilitación y consulta de clientes'),
-	('Administrador de Personal', 'GestionarPerfilDePersonalInterno', 'UC9: alta, edición, inhabilitación y consulta del personal interno'),
-	('Administrador de Canales', 'GestionarPerfilDeDistribuidores', 'UC10: alta, edición, inhabilitación y consulta de distribuidores'),
-	('Administrador de Clientes', 'GenerarFactura', 'UC11: emisión de la factura de un titular'),
-	('Administrador de Personal', 'GenerarFactura', 'UC11: emisión de la factura de un titular'),
-	('Administrador de Canales', 'GenerarFactura', 'UC11: emisión de la factura de un titular'),
-	('Administrador de Clientes', 'EjecutarCierreMensual', 'UC12: cierre mensual de distribuidores'),
-	('Administrador de Personal', 'EjecutarCierreMensual', 'UC12: cierre mensual de distribuidores'),
-	('Administrador de Canales', 'EjecutarCierreMensual', 'UC12: cierre mensual de distribuidores'),
-	('Administrador de Clientes', 'MigrarDatosLegados', 'UC26: migración de datos del sistema legado'),
-	('Administrador de Personal', 'MigrarDatosLegados', 'UC26: migración de datos del sistema legado'),
-	('Administrador de Canales', 'MigrarDatosLegados', 'UC26: migración de datos del sistema legado')
-) AS p ("rol", "nombre", "descripcion")
-JOIN rol r ON r."nombre" = p."rol";
+	('Administrador de Clientes', 'GestionarPerfilDeClientes'),
+	('Administrador de Personal', 'GestionarPerfilDePersonalInterno'),
+	('Administrador de Canales', 'GestionarPerfilDeDistribuidores'),
+	('Administrador de Clientes', 'GenerarFactura'),
+	('Administrador de Personal', 'GenerarFactura'),
+	('Administrador de Canales', 'GenerarFactura'),
+	('Administrador de Clientes', 'EjecutarCobros'),
+	('Administrador de Personal', 'EjecutarCobros'),
+	('Administrador de Canales', 'EjecutarCobros'),
+	('Administrador de Clientes', 'EjecutarCierreMensual'),
+	('Administrador de Personal', 'EjecutarCierreMensual'),
+	('Administrador de Canales', 'EjecutarCierreMensual'),
+	('Administrador de Clientes', 'MigrarDatosLegados'),
+	('Administrador de Personal', 'MigrarDatosLegados'),
+	('Administrador de Canales', 'MigrarDatosLegados'),
+	('Cliente', 'SolicitarDominio'),
+	('Cliente', 'GestionarAreaDePagos'),
+	('Cliente', 'EnviarSolicitudDeSoporte'),
+	('Distribuidor', 'GestionarAreaDePagos'),
+	('Técnico de Soporte', 'GestionarSolicitudesDeSoporte')
+) AS rp ("rol", "permiso")
+JOIN rol r ON r."nombre" = rp."rol"
+JOIN permiso p ON p."nombre" = rp."permiso";
 
-INSERT INTO configuracion_cifrado ("id", "algoritmoActivo") VALUES (gen_random_uuid(), 'AES256');
+INSERT INTO configuracion_cifrado ("algoritmoActivo") VALUES ('AES256');

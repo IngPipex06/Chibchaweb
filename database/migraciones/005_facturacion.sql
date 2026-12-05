@@ -1,30 +1,27 @@
-CREATE SEQUENCE factura_numero_seq;
-
 CREATE TABLE factura (
 	"id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	"usuarioPagadorId" UUID NOT NULL REFERENCES usuario (id),
-	"número" VARCHAR(50) NOT NULL UNIQUE,
+	"titularPagadorId" UUID NOT NULL REFERENCES titular (id),
+	"número" VARCHAR(50) NOT NULL,
 	"fechaEmisión" DATE NOT NULL,
-	"fechaVencimiento" DATE NOT NULL,
-	"período" VARCHAR(20) NOT NULL,
+	"período" CHAR(7) NOT NULL,
 	"monto" NUMERIC(12,2) NOT NULL,
-	"estado" estado_factura NOT NULL DEFAULT 'Pendiente'
+	"estado" estado_factura NOT NULL DEFAULT 'Pendiente',
+	"fechaVencimiento" DATE NOT NULL
 );
 
 CREATE TABLE cierre_mensual (
 	"id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	"período" DATE NOT NULL UNIQUE,
+	"período" CHAR(7) NOT NULL UNIQUE,
 	"fechaEjecución" DATE
 );
 
 CREATE TABLE comision (
 	"id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	"cierreMensualId" UUID NOT NULL REFERENCES cierre_mensual (id) ON DELETE RESTRICT,
+	"cierreMensualId" UUID NOT NULL REFERENCES cierre_mensual (id),
 	"distribuidorId" UUID NOT NULL REFERENCES distribuidor (id),
 	"monto" NUMERIC(12,2) NOT NULL,
 	"porcentajeAplicado" NUMERIC(5,2) NOT NULL,
-	"período" DATE NOT NULL,
-	UNIQUE ("distribuidorId", "período")
+	"período" CHAR(7) NOT NULL
 );
 
 CREATE TABLE cheque (

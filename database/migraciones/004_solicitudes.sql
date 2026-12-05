@@ -2,7 +2,9 @@ CREATE TABLE dominio (
 	"id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 	"nombre" VARCHAR(255) NOT NULL UNIQUE,
 	"clienteId" UUID NOT NULL REFERENCES cliente (id),
-	"distribuidorId" UUID REFERENCES distribuidor (id) ON DELETE SET NULL
+	"distribuidorId" UUID REFERENCES distribuidor (id),
+	"fechaRegistro" DATE NOT NULL,
+	"fechaAsignación" DATE
 );
 
 CREATE TABLE solicitud_de_dominio (
@@ -13,5 +15,7 @@ CREATE TABLE solicitud_de_dominio (
 	"estado" estado_solicitud_dominio NOT NULL DEFAULT 'Generada',
 	"fechaSolicitud" DATE NOT NULL,
 	"contenidoXml" XML,
-	"formatoVersionXml" VARCHAR(20)
+	"formatoVersionXml" VARCHAR(20),
+	"distribuidorId" UUID REFERENCES distribuidor (id),
+	"extension" VARCHAR(20) NOT NULL
 );
