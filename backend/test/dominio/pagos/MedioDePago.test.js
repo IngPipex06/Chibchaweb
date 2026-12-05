@@ -55,3 +55,14 @@ test('validarFormato exige los cuatro campos de la dirección', () => {
 	assert.equal(new Dirección({ ...válida, códigoPostal: undefined }).validarFormato(), false);
 	assert.equal(new Dirección({ ...válida, códigoPostal: '11$0' }).validarFormato(), false);
 });
+
+test('el código de seguridad se valida solo por formato y no se exige a los datos legados', () => {
+	const numero = '4111111111111111';
+	assert.equal(new TarjetaVisa({ numero, fechaExpiración: VIGENTE, códigoDeSeguridad: '123' }).validar(), true);
+	for (const código of ['12', '1234', 'abc']) {
+		const tarjeta = new TarjetaVisa({ numero, fechaExpiración: VIGENTE, códigoDeSeguridad: código });
+		assert.equal(tarjeta.validar(), false, código);
+		assert.deepEqual(tarjeta.motivosDeRechazo, ['código de seguridad incorrecto']);
+	}
+	assert.equal(new TarjetaVisa({ numero, fechaExpiración: VIGENTE }).validar(), true);
+});

@@ -2,6 +2,10 @@ import { PasarelaDePagoSimulada } from './PasarelaDePagoSimulada.js';
 import { EstadoMedioDePago } from './EstadoMedioDePago.js';
 
 export class MedioDePago {
+	/**
+	 * Código de seguridad (CVV). Como el número, solo vive en memoria durante la validación; nunca se persiste.
+	 */
+	#códigoDeSeguridad;
 	#estado;
 	#fechaExpiración;
 	/**
@@ -21,6 +25,7 @@ export class MedioDePago {
 		this.#fechaExpiración = datos.fechaExpiración ?? null;
 		this.#id = datos.id ?? null;
 		this.#numero = datos.numero ?? null;
+		this.#códigoDeSeguridad = datos.códigoDeSeguridad ?? null;
 		this.#numeroEnmascarado = datos.numeroEnmascarado ?? this.#numero?.slice(-4).padStart(this.#numero.length, '*') ?? null;
 	}
 
@@ -64,6 +69,8 @@ export class MedioDePago {
 			this.agregarMotivoDeRechazo('número incorrecto');
 		}
 		if (!this.validarVigencia()) this.agregarMotivoDeRechazo('vencida');
+		// Los datos legados no traen código: solo se valida cuando se escribe la tarjeta.
+		if (this.#códigoDeSeguridad !== null && !this.validarCódigoDeSeguridad()) this.agregarMotivoDeRechazo('código de seguridad incorrecto');
 		return this.#motivosDeRechazo.length === 0;
 	}
 
@@ -85,6 +92,15 @@ export class MedioDePago {
 	limpiarMotivosDeRechazo() {
 		this.#motivosDeRechazo = [];
 		return true;
+	}
+
+	/**
+	 * Simulada: solo el formato (3 dígitos en las tres franquicias aceptadas); el banco no se consulta.
+	 * @protected
+	 * @returns {boolean}
+	 */
+	validarCódigoDeSeguridad() {
+		return /^\d{3}$/.test(String(this.#códigoDeSeguridad ?? ''));
 	}
 
 	/**

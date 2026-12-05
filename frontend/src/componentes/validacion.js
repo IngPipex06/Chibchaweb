@@ -7,6 +7,12 @@ const PERIODO = /^\d{4}-(0[1-9]|1[0-2])$/
 const DOMINIO = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/
 export const LIMITE_ARCHIVO = 5 * 1024 * 1024
 
+// MM/AA al último día de ese mes (AAAA-MM-DD), que es la fecha que se guarda.
+export function finDeMes(texto) {
+  const [mes, año] = texto.split('/').map(Number)
+  return new Date(Date.UTC(2000 + año, mes, 0)).toISOString().slice(0, 10)
+}
+
 function edad(texto) {
   const [anio, mes, dia] = texto.split('-').map(Number)
   const hoy = new Date()
@@ -15,7 +21,14 @@ function edad(texto) {
   return años
 }
 
-export function validarValor(campo, valor) {
+// Igual que el backend: CC y CE solo números (6 a 10); Pasaporte letras y números (6 a 9).
+const FORMATO_DE_DOCUMENTO = {
+  CC: [/^\d{6,10}$/, 'Solo números, entre 6 y 10 dígitos.'],
+  CE: [/^\d{6,10}$/, 'Solo números, entre 6 y 10 dígitos.'],
+  Pasaporte: [/^[A-Za-z0-9]{6,9}$/, 'Letras y números, entre 6 y 9 caracteres.'],
+}
+
+export function validarValor(campo, valor, valores = {}) {
   if (campo.tipo === 'archivo') {
     if (campo.obligatorio && !valor) return 'Seleccione un archivo.'
     if (valor && valor.tamaño > LIMITE_ARCHIVO) return 'El archivo supera el límite de 5 MB.'
@@ -42,6 +55,23 @@ export function validarValor(campo, valor) {
     case 'dominio':
       if (!DOMINIO.test(texto.toLowerCase()) || texto.length > 253) return 'Ingrese un dominio válido, por ejemplo misitio.com.'
       break
+    case 'tarjeta':
+      if (!/^\d{13,19}$/.test(texto.replace(/\s+/g, ''))) return 'Ingrese solo números, entre 13 y 19 dígitos.'
+      break
+    case 'cvv':
+      if (!/^\d{3}$/.test(texto)) return 'Son 3 dígitos.'
+      break
+    case 'mesAño': {
+      const partes = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(texto)
+      if (!partes) return 'Use el formato MM/AA.'
+      if (finDeMes(texto) < new Date().toLocaleDateString('en-CA')) return 'La tarjeta está vencida.'
+      break
+    }
+    case 'documento': {
+      const formato = FORMATO_DE_DOCUMENTO[valores.tipoDocumento]
+      if (formato && !formato[0].test(texto)) return formato[1]
+      break
+    }
     case 'mayorDeEdad':
       if (!FECHA.test(texto)) return 'Use el formato AAAA-MM-DD.'
       if (edad(texto) < 18) return 'Debe ser mayor de edad para registrarse.'
@@ -56,7 +86,7 @@ export function validarCampos(campos, valores) {
   const errores = {}
   for (const campo of campos) {
     if (campo.tipo === 'titulo') continue
-    const mensaje = validarValor(campo, valores[campo.nombre])
+    const mensaje = validarValor(campo, valores[campo.nombre], valores)
     if (mensaje) errores[campo.nombre] = mensaje
   }
   return errores

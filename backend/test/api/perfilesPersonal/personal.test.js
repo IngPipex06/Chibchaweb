@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { CONTRASEÑA, iniciar, iniciarSesión, nuevoAdministrador, pedir, terminar, único } from '../ayudante.js';
+import { CONTRASEÑA, documentoÚnico, iniciar, iniciarSesión, nuevoAdministrador, pedir, terminar, único } from '../ayudante.js';
 
 let administrador;
 
@@ -17,7 +17,7 @@ const datosDeEmpleado = (cambios) => {
 		contraseña: CONTRASEÑA,
 		nombreCompleto: 'Empleado de Prueba',
 		tipoDocumento: 'CC',
-		numeroDocumento: clave,
+		numeroDocumento: documentoÚnico(),
 		...cambios,
 	};
 };
@@ -60,6 +60,9 @@ test('editar un empleado e inhabilitarlo; nadie se inhabilita a sí mismo', asyn
 
 	const inhabilitar = await pedir(`/perfiles/personal/${cuerpo.id}/inhabilitar`, { método: 'POST', token: administrador.token });
 	assert.equal(inhabilitar.estado, 204);
+	const reactivar = await pedir(`/perfiles/personal/${cuerpo.id}/reactivar`, { método: 'POST', token: administrador.token });
+	assert.equal(reactivar.estado, 204);
+	assert.equal((await pedir(`/perfiles/personal/${cuerpo.id}`, { token: administrador.token })).cuerpo.estado, 'Activo');
 
 	const propio = await pedir(`/perfiles/personal/${administrador.id}/inhabilitar`, { método: 'POST', token: administrador.token });
 	assert.equal(propio.estado, 409);

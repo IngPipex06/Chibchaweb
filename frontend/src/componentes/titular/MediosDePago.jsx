@@ -3,7 +3,7 @@ import { pagos } from '../../api/servicios.js'
 import { avisoDeError, avisoOk, avisoPendiente } from '../avisos.js'
 import { CAMPOS_DE_TARJETA, cuerpoDeTarjeta } from '../camposComunes.js'
 import Dialogo from '../Dialogo.jsx'
-import { fecha, soloFecha } from '../formato.js'
+import { mesAño, soloFecha } from '../formato.js'
 import Formulario from '../Formulario.jsx'
 import { useDatos, useEnvio, useFormulario } from '../ganchos.js'
 import { Celda, ConDatos, Pagina, Tabla, Tarjeta } from '../Interfaz.jsx'
@@ -105,10 +105,10 @@ export default function MediosDePago() {
               vacio="No tiene medios de pago registrados."
               filas={lista.map((m) => ({
                 clave: m.id,
-                celdas: [<Celda key="f" fuerte texto={m.tipoTarjeta} />, m.numeroEnmascarado, fecha(soloFecha(m.fechaExpiración))],
+                celdas: [<Celda key="f" fuerte texto={m.tipoTarjeta} />, m.numeroEnmascarado, mesAño(soloFecha(m.fechaExpiración))],
                 acciones: [
                   <button key="mod" type="button" className="boton boton-secundario boton-pequeno" onClick={() => {
-                    formulario.reiniciar({ franquicia: m.tipoTarjeta, fechaExpiración: soloFecha(m.fechaExpiración) })
+                    formulario.reiniciar({ franquicia: m.tipoTarjeta, fechaExpiración: mesAño(soloFecha(m.fechaExpiración)) })
                     setEdicion({ id: m.id, descripcion: `${m.tipoTarjeta} ${m.numeroEnmascarado}` })
                   }}>Modificar</button>,
                   <button key="eli" type="button" className="boton boton-secundario boton-pequeno" onClick={() => eliminar(m)}>Eliminar</button>,

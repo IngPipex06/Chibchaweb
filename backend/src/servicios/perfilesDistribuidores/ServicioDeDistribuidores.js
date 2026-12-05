@@ -88,4 +88,9 @@ export const distribuidores = {
 		const { usuarioId } = await obtenerDistribuidor(id);
 		await cambiarEstado(usuarioId, (cuenta) => cuenta.inhabilitar());
 	},
+
+	async reactivar(id) {
+		const { usuarioId } = await obtenerDistribuidor(id);
+		await cambiarEstado(usuarioId, (cuenta) => cuenta.activar());
+	},
 };

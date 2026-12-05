@@ -40,6 +40,8 @@ test('editar e inhabilitar un distribuidor; el NIT repetido da 409', async () =>
 	assert.equal(editado.cuerpo.razónSocial, 'Canal Editado');
 	assert.equal((await pedir(`/perfiles/distribuidores/${cuerpo.id}/inhabilitar`, { método: 'POST', token })).estado, 204);
 	assert.equal((await pedir(`/perfiles/distribuidores/${cuerpo.id}`, { token })).cuerpo.estado, 'Inhabilitado');
+	assert.equal((await pedir(`/perfiles/distribuidores/${cuerpo.id}/reactivar`, { método: 'POST', token })).estado, 204);
+	assert.equal((await pedir(`/perfiles/distribuidores/${cuerpo.id}`, { token })).cuerpo.estado, 'Activo');
 
 	const repetido = await pedir('/perfiles/distribuidores', {
 		método: 'POST',

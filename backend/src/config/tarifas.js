@@ -3,7 +3,7 @@ import { TipoDePaqueteHosting } from '../dominio/perfilesClientes/TipoDePaqueteH
 
 /**
  * Tarifas de la generación de factura. La especificación no fija precios: son valores de ejemplo, en pesos.
- * El total sale del precio del paquete por la periodicidad, más el precio por dominio.
+ * El paquete cuesta su precio mensual por los meses de la periodicidad y se cobra al empezar cada ciclo; cada dominio se cobra una vez.
  * `servicios` queda en 0 porque ningún caso de uso define servicios cobrables.
  */
 export const TARIFAS = Object.freeze({

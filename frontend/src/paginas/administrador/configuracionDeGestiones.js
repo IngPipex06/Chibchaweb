@@ -1,5 +1,5 @@
 import { perfiles } from '../../api/servicios.js'
-import { CAMPOS_DE_TARJETA, campoContraseñaNueva, campoCorreo, cuerpoDeTarjeta } from '../../componentes/camposComunes.js'
+import { CAMPOS_DE_TARJETA, campoContraseñaNueva, campoCorreo, campoTipoDocumento, cuerpoDeTarjeta } from '../../componentes/camposComunes.js'
 import { porcentaje, soloFecha } from '../../componentes/formato.js'
 import { NIVELES, PAQUETES, PLANES, ROLES_DE_ADMINISTRADOR, TIPOS_DE_PERSONAL, etiqueta } from '../../componentes/valores.js'
 
@@ -16,7 +16,6 @@ const clientes = {
   titulo: 'Gestión de clientes',
   singular: 'cliente',
   api: perfiles.clientes,
-  reactivable: true,
   marcadorDeBusqueda: 'Nombre, correo o documento',
   columnas: ['Cliente', 'Documento', 'Paquete', 'Periodicidad', 'Estado'],
   nombre: (x) => x.nombreCompleto || x.correo,
@@ -54,12 +53,12 @@ const clientes = {
     departamentoOPaís: x.direccionDepartamentoOPais ?? '',
     códigoPostal: x.direccionCodigoPostal ?? '',
   }),
-  campos: ({ crear }) => [
+  campos: ({ crear, actual }) => [
     ...cuenta(crear),
     { tipo: 'titulo', etiqueta: 'Datos personales' },
     { nombre: 'nombreCompleto', etiqueta: 'Nombre completo', obligatorio: true, max: 255, completo: true },
-    { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', obligatorio: true, max: 50 },
-    { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50 },
+    campoTipoDocumento(actual),
+    { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50, formato: 'documento', ayuda: 'CC y CE: solo números, de 6 a 10 dígitos. Pasaporte: letras y números, de 6 a 9.' },
     { nombre: 'teléfono', etiqueta: 'Teléfono', tipo: 'telefono', max: 30 },
     { nombre: 'fechaNacimiento', etiqueta: 'Fecha de nacimiento', tipo: 'fecha', formato: 'fecha' },
     { tipo: 'titulo', etiqueta: 'Servicio' },
@@ -126,13 +125,13 @@ const personal = {
     rol: x.rol ?? '',
     nivelDeServicio: x.nivelDeServicio ?? '',
   }),
-  campos: ({ crear, tipoDePersonal, propio }) => [
+  campos: ({ crear, tipoDePersonal, propio, actual }) => [
     ...cuenta(crear),
     ...(crear ? [{ nombre: 'tipo', etiqueta: 'Tipo de personal', tipo: 'opciones', opciones: TIPOS_DE_PERSONAL, obligatorio: true, completo: true }] : []),
     { tipo: 'titulo', etiqueta: 'Datos' },
     { nombre: 'nombreCompleto', etiqueta: 'Nombre completo', obligatorio: true, max: 255, completo: true },
-    { nombre: 'tipoDocumento', etiqueta: 'Tipo de documento', obligatorio: true, max: 50 },
-    { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50 },
+    campoTipoDocumento(actual),
+    { nombre: 'numeroDocumento', etiqueta: 'Número de documento', obligatorio: true, max: 50, formato: 'documento', ayuda: 'CC y CE: solo números, de 6 a 10 dígitos. Pasaporte: letras y números, de 6 a 9.' },
     { nombre: 'cargo', etiqueta: 'Cargo', max: 100 },
     { nombre: 'teléfono', etiqueta: 'Teléfono', tipo: 'telefono', max: 30 },
     ...(tipoDePersonal === 'Administrador'

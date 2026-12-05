@@ -30,7 +30,7 @@ export default function GestionDePerfiles({ tipo }) {
     const crear = vista.modo === 'crear'
     const tipoDePersonal = tipo === 'personal' ? (crear ? formulario.valores.tipo : vista.tipoDePersonal) : null
     const propio = !crear && tipo === 'personal' && String(vista.ficha.id) === String(perfil.id)
-    const campos = g.campos({ crear, tipoDePersonal, propio })
+    const campos = g.campos({ crear, tipoDePersonal, propio, actual: crear ? null : vista.ficha?.tipoDocumento })
 
     const guardar = () =>
       ejecutar('guardar', async () => {
@@ -179,10 +179,10 @@ function FichaDePerfil({ g, id, ocupado, alEditar, alInhabilitar, alReactivar })
           <>
             <Ficha pares={g.pares(x).map(([clave, valor, completo]) => [clave, celda(valor, clave), completo])} />
             <div className="acciones">
-              <button type="button" className="boton boton-primario" onClick={() => alEditar(x)}>Editar</button>
+              {/* Un perfil inhabilitado no se edita. */}
+              {x.estado !== 'Inhabilitado' && <button type="button" className="boton boton-primario" onClick={() => alEditar(x)}>Editar</button>}
               {x.estado === 'Activo' && <button type="button" className="boton boton-secundario" onClick={() => alInhabilitar(x)}>Inhabilitar</button>}
-              {/* Solo los clientes se reactivan. */}
-              {g.reactivable && x.estado === 'Inhabilitado' && (
+              {x.estado === 'Inhabilitado' && (
                 <button type="button" className="boton boton-secundario" disabled={ocupado.has(`reactivar-${x.id}`)} onClick={() => alReactivar(x)}>
                   {ocupado.has(`reactivar-${x.id}`) ? 'Habilitando…' : 'Habilitar'}
                 </button>

@@ -1,11 +1,11 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { app } from '../../src/app.js';
 import { pool } from '../../src/config/baseDeDatos.js';
 import { crearAdministrador, personal } from '../../src/servicios/perfilesPersonal/ServicioDePersonal.js';
 
 export const CONTRASEÑA = 'clave-segura';
-export const TARJETA_VISA = { franquicia: 'Visa', numero: '4111111111111111', fechaExpiración: '2030-12-31' };
-export const TARJETA_MASTERCARD = { franquicia: 'Mastercard', numero: '5555555555554444', fechaExpiración: '2031-06-30' };
+export const TARJETA_VISA = { franquicia: 'Visa', numero: '4111111111111111', fechaExpiración: '2030-12-31', códigoDeSeguridad: '123' };
+export const TARJETA_MASTERCARD = { franquicia: 'Mastercard', numero: '5555555555554444', fechaExpiración: '2031-06-30', códigoDeSeguridad: '456' };
 
 let servidor;
 let base;
@@ -38,17 +38,19 @@ export async function pedir(ruta, { método = 'GET', cuerpo, token, tipo = 'appl
 }
 
 export const único = () => randomUUID().slice(0, 18);
+/** Cédula de 10 dígitos que cumple la regla de CC. */
+export const documentoÚnico = () => String(randomInt(1_000_000_000, 9_999_999_999));
 
 export function datosDeCliente(cambios = {}) {
 	const clave = único();
 	return {
 		correo: `${clave}@prueba.com`,
 		contraseña: CONTRASEÑA,
-		preguntaSeguridad: '¿Nombre de tu mascota?',
+		preguntaSeguridad: '¿Cuál es el nombre de su primera mascota?',
 		respuestaSeguridad: 'Luna',
 		nombreCompleto: 'Cliente de Prueba',
 		tipoDocumento: 'CC',
-		numeroDocumento: clave,
+		numeroDocumento: documentoÚnico(),
 		teléfono: '3001234567',
 		fechaNacimiento: '1990-05-20',
 		tipoDePaquete: 'Chibcha-Plata',
@@ -83,7 +85,7 @@ export async function nuevoAdministrador(rol) {
 		contraseña: CONTRASEÑA,
 		nombreCompleto: `Administrador ${rol}`,
 		tipoDocumento: 'CC',
-		numeroDocumento: clave,
+		numeroDocumento: documentoÚnico(),
 		rol,
 	});
 	const { token } = await iniciarSesión(correo);
@@ -98,7 +100,7 @@ export async function nuevoTécnico(nivelDeServicio) {
 		contraseña: CONTRASEÑA,
 		nombreCompleto: `Técnico ${nivelDeServicio}`,
 		tipoDocumento: 'CC',
-		numeroDocumento: clave,
+		numeroDocumento: documentoÚnico(),
 		tipo: 'TécnicoDeSoporte',
 		nivelDeServicio,
 	});

@@ -8,7 +8,7 @@ import { ControlDeIntentos } from './ControlDeIntentos.js';
 import { cargarPerfilDeCuenta, describirPerfil } from './ServicioDeCuentas.js';
 
 const CREDENCIALES_INCORRECTAS = 'Identificador o contraseña incorrectos';
-const RECUPERACION_NO_DISPONIBLE = 'La cuenta no admite recuperación de contraseña';
+const RECUPERACION_NO_DISPONIBLE = 'Ese correo no está registrado o la cuenta no está activa';
 
 // Cuenta también correos inexistentes para que la respuesta no revele cuáles están registrados.
 const intentosDeIngreso = new ControlDeIntentos();

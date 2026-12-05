@@ -30,6 +30,11 @@ function crearRutasDeGestion(servicio, permiso) {
 		await servicio.inhabilitar(req.params.id, req.usuario);
 		res.status(204).end();
 	});
+	// "Habilitar" de la Ficha del Usuario en el mapa de navegación: Usuario.activar().
+	rutas.post('/:id/reactivar', async (req, res) => {
+		await servicio.reactivar(req.params.id);
+		res.status(204).end();
+	});
 	return rutas;
 }
 
@@ -40,12 +45,6 @@ rutasDePerfiles.get('/gestiones', (req, res) => {
 	res.json(listarGestiones(req.usuario));
 });
 
-const rutasDeClientes = crearRutasDeGestion(clientes, 'GestionarPerfilDeClientes');
-rutasDeClientes.post('/:id/reactivar', async (req, res) => {
-	await clientes.reactivar(req.params.id);
-	res.status(204).end();
-});
-
-rutasDePerfiles.use('/clientes', rutasDeClientes);
+rutasDePerfiles.use('/clientes', crearRutasDeGestion(clientes, 'GestionarPerfilDeClientes'));
 rutasDePerfiles.use('/personal', crearRutasDeGestion(personal, 'GestionarPerfilDePersonalInterno'));
 rutasDePerfiles.use('/distribuidores', crearRutasDeGestion(distribuidores, 'GestionarPerfilDeDistribuidores'));
