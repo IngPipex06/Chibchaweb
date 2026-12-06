@@ -642,9 +642,8 @@ a:hover {
   color: var(--crema);
 }
 
-.opcional {
-  font-weight: 400;
-  color: var(--tinta-tenue);
+.obligatorio {
+  color: var(--rosa-texto);
 }
 
 .entrada {

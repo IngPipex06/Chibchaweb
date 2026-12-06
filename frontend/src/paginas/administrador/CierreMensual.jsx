@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { facturacion } from '../../api/servicios.js'
-import { avisoDeError } from '../../componentes/avisos.js'
+import { avisoDeError, avisoOk } from '../../componentes/avisos.js'
 import Dialogo from '../../componentes/Dialogo.jsx'
 import { cantidad, monto } from '../../componentes/formato.js'
 import Formulario from '../../componentes/Formulario.jsx'
@@ -22,7 +22,7 @@ export default function CierreMensual() {
     ejecutar('cierre', async () => {
       try {
         const { datos } = await facturacion.ejecutarCierre(período)
-        setAviso(null)
+        setAviso(avisoOk(`Cierre de ${datos?.período ?? período} ejecutado`, `${cantidad(datos?.distribuidoresProcesados)} distribuidores procesados y ${cantidad(datos?.chequesGenerados)} cheques generados.`))
         setCierre(datos)
       } catch (error) {
         // 400 el mes no ha terminado; 409 ya cerrado o en curso.

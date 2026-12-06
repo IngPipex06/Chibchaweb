@@ -28,7 +28,7 @@ function Campo({ campo, valor, error, alCambiar, desactivado }) {
   if (campo.tipo === 'area') ayuda = `${(valor ?? '').length} de ${campo.max} caracteres`
   if (campo.tipo === 'archivo' && valor) ayuda = `${valor.nombre} · ${(valor.tamaño / 1024).toFixed(1)} KB`
   const descripcion = [error && `${id}-error`, ayuda && `${id}-ayuda`].filter(Boolean).join(' ') || undefined
-  const comunes = { id, name: campo.nombre, disabled: desactivado, 'aria-invalid': error ? true : undefined, 'aria-describedby': descripcion }
+  const comunes = { id, name: campo.nombre, disabled: desactivado, 'aria-required': campo.obligatorio || undefined, 'aria-invalid': error ? true : undefined, 'aria-describedby': descripcion }
   const alEscribir = (e) => alCambiar(campo.nombre, (FORMATO_AL_ESCRIBIR[campo.formato] ?? ((v) => v))(e.target.value))
 
   let control
@@ -75,7 +75,7 @@ function Campo({ campo, valor, error, alCambiar, desactivado }) {
     <div className={`campo${campo.completo ? ' campo-completo' : ''}`}>
       <Rotulo id={`${id}-etiqueta`} className="campo-etiqueta" htmlFor={campo.tipo === 'opciones' ? undefined : id}>
         {campo.etiqueta}
-        {!campo.obligatorio && <span className="opcional"> (opcional)</span>}
+        {campo.obligatorio && <span className="obligatorio" aria-hidden="true"> *</span>}
       </Rotulo>
       {control}
       {error && <p id={`${id}-error`} role="alert" className="error-campo">{error}</p>}
@@ -96,6 +96,7 @@ export default function Formulario({ campos, formulario, alEnviar, enviando, tex
       }}
     >
       {intro}
+      {campos.some((c) => c.obligatorio) && <p className="ayuda">Los campos marcados con * son obligatorios.</p>}
       <div className="formulario-rejilla">
         {campos.map((campo, i) =>
           campo.tipo === 'titulo' ? (
