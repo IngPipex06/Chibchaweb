@@ -47,12 +47,16 @@ export default function Dialogo({ titulo, texto, campo, textoConfirmar = 'Acepta
         {texto && <p>{texto}</p>}
         {campo && (
           <div className="campo">
-            <label htmlFor="dialogo-campo">{campo.etiqueta}</label>
+            <label htmlFor="dialogo-campo">
+              {campo.etiqueta}
+              <span className="obligatorio" aria-hidden="true"> *</span>
+            </label>
             <textarea
               id="dialogo-campo"
               className="entrada"
               value={valor}
               maxLength={campo.max}
+              aria-required
               aria-invalid={error ? true : undefined}
               onChange={(e) => {
                 setValor(e.target.value)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { facturacion, pagos } from '../../api/servicios.js'
 import { useSesion } from '../../api/sesion.js'
-import { avisoDeError, avisoInfo } from '../../componentes/avisos.js'
+import { avisoDeError, avisoInfo, avisoOk } from '../../componentes/avisos.js'
 import Dialogo from '../../componentes/Dialogo.jsx'
 import { cantidad, fecha, monto } from '../../componentes/formato.js'
 import Formulario from '../../componentes/Formulario.jsx'
@@ -59,7 +59,7 @@ export default function Facturacion() {
       const titular = titulares.find((t) => t.valor === formulario.valores.titularId)
       try {
         const { datos } = await facturacion.generarFactura(titular.id, consulta.período)
-        setAviso(null)
+        setAviso(avisoOk(`Factura ${datos?.número ?? ''} generada`, `${titular.etiqueta}, período ${consulta.período}.`))
         setFactura({ ...datos, titular: titular.etiqueta })
         formulario.reiniciar()
         await cargarTitulares(consulta.período)
@@ -73,8 +73,9 @@ export default function Facturacion() {
     ejecutar('cobros', async () => {
       try {
         const { datos } = await pagos.ejecutarCobros()
-        setAviso(null)
-        setCobros(datos ?? {})
+        const r = datos ?? {}
+        setAviso(avisoOk('Cobros ejecutados', `${cantidad(r.exitosos)} exitosos, ${cantidad(r.fallidos)} fallidos y ${cantidad(r.sinMedioDePago)} sin medio de pago.`))
+        setCobros(r)
       } catch (error) {
         setAviso(avisoDeError(error))
       }

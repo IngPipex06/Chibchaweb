@@ -117,7 +117,7 @@ export default function GestionDePerfiles({ tipo }) {
             ejecutar(`reactivar-${x.id}`, async () => {
               try {
                 await g.api.reactivar(x.id)
-                setAviso(avisoOk('Cliente reactivado', `${g.nombre(x)} vuelve a estar Activo.`))
+                setAviso(avisoOk('Perfil habilitado', `${g.nombre(x)} vuelve a estar Activo.`))
               } catch (error) {
                 setAviso(avisoDeError(error))
               }
