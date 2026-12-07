@@ -97,19 +97,39 @@ Requisitos: Docker con Compose y Node.js 22.
    npm run instalar
    ```
 
-4. Crea el primer administrador, porque la gestión de personal ya exige uno. El rol debe existir en las semillas.
+4. Crea el primer administrador. Se crea por consola porque al principio nadie puede entrar a la página para crear personal; los demás se crean después desde la pantalla de personal interno.
+
+   Entra a la carpeta `backend` (si ya estás en ella, omite esta línea):
 
    ```sh
    cd backend
-   ADMIN_CORREO=admin@ejemplo.com \
-   ADMIN_CONTRASENA=una-clave-segura \
-   ADMIN_NOMBRE="Nombre Apellido" \
-   ADMIN_TIPO_DOCUMENTO=CC \
-   ADMIN_DOCUMENTO=123456 \
-   ADMIN_ROL="Administrador de Personal" \
-   npm run crear-admin
-   cd ..
    ```
+
+   Copia la línea completa, cambia los valores si quieres y pégala en la terminal (`Ctrl+Shift+V`). Las variables y `npm run crear-admin` deben ir en el mismo comando: si `npm run crear-admin` se ejecuta aparte, no recibe los datos.
+
+   ```sh
+   ADMIN_CORREO=admin@ejemplo.com ADMIN_CONTRASENA=una-clave-segura ADMIN_NOMBRE="Nombre Apellido" ADMIN_TIPO_DOCUMENTO=CC ADMIN_DOCUMENTO=123456 ADMIN_ROL="Administrador de Personal" npm run crear-admin
+   ```
+
+   | Variable | Qué es | Valores válidos |
+   |---|---|---|
+   | `ADMIN_CORREO` | Correo para iniciar sesión | Un correo que no esté registrado |
+   | `ADMIN_CONTRASENA` | Contraseña | Al menos 8 caracteres |
+   | `ADMIN_NOMBRE` | Nombre completo | Entre comillas si tiene espacios |
+   | `ADMIN_TIPO_DOCUMENTO` | Tipo de documento | `CC`, `CE` o `Pasaporte` |
+   | `ADMIN_DOCUMENTO` | Número de documento | Un número que no esté registrado |
+   | `ADMIN_ROL` | Rol del administrador | `"Administrador de Personal"`, `"Administrador de Clientes"` o `"Administrador de Canales"`, entre comillas y con mayúsculas |
+
+   Si sale bien, la última línea es `Administrador creado: <id>`. Si no, el mensaje dice qué variable falla:
+
+   | Mensaje | Causa y solución |
+   |---|---|
+   | `correo: El campo es obligatorio` | `npm run crear-admin` se ejecutó sin las variables. Pega de nuevo la línea completa. |
+   | `No existe el archivo o el directorio` al hacer `cd backend` | Ya estabas en `backend`. Sigue con la línea del comando. |
+   | La terminal muestra `>` y espera | El comando quedó incompleto. Presiona `Ctrl+C` y pega de nuevo la línea completa. |
+   | `El valor ya está registrado` | El correo o el documento ya existen. Usa otros. |
+
+   Para volver a la carpeta raíz antes del paso 5: `cd ..`.
 
 5. Arranca la aplicación. Hay dos modos:
 
@@ -126,17 +146,10 @@ Requisitos: Docker con Compose y Node.js 22.
 
 Para probar la aplicación con datos parecidos a los reales, carga los datos de demostración sobre una base recién creada. El cargador usa la API, como lo haría un usuario, y crea personal, distribuidores, clientes, dominios, facturas y pagos de los tres meses anteriores, dos cierres mensuales y tickets en distintos estados. El último mes queda sin cierre para ejecutarlo a mano.
 
-1. En el paso 4 de la puesta en marcha, crea como primer administrador a Laura Martínez:
+1. En el paso 4 de la puesta en marcha, crea como primer administrador a Laura Martínez. Desde la carpeta `backend`:
 
    ```sh
-   cd backend
-   ADMIN_CORREO=laura.martinez@chibchaweb.co \
-   ADMIN_CONTRASENA=Clave12345 \
-   ADMIN_NOMBRE="Laura Martínez" \
-   ADMIN_TIPO_DOCUMENTO=CC \
-   ADMIN_DOCUMENTO=1015432876 \
-   ADMIN_ROL="Administrador de Personal" \
-   npm run crear-admin
+   ADMIN_CORREO=laura.martinez@chibchaweb.co ADMIN_CONTRASENA=Clave12345 ADMIN_NOMBRE="Laura Martínez" ADMIN_TIPO_DOCUMENTO=CC ADMIN_DOCUMENTO=1015432876 ADMIN_ROL="Administrador de Personal" npm run crear-admin
    ```
 
 2. Con la aplicación arrancada (paso 5), en otra terminal:
