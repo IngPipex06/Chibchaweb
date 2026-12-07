@@ -1,4 +1,5 @@
-// Carga datos de demostración en una base recién creada (solo migraciones, semillas y el primer administrador).
+// Carga datos de demostración. Necesita al primer administrador (Laura Martínez) y que no existan
+// las cuentas, los dominios ni la facturación de la demostración; las demás cuentas no estorban.
 // Todo pasa por la API, como lo haría un usuario; el SQL solo lleva fechas a meses anteriores.
 //
 // Uso, con la aplicación arrancada contra esa base: npm run cargar-demo
@@ -89,10 +90,29 @@ const DOMINIOS = {
 	],
 };
 
+// Antes de crear nada: lo que choca con la demostración se informa completo y no se toca la base.
+async function exigirBaseLista() {
+	const lista = (valores) => valores.map(texto).join(', ');
+	const laura = await sql(`SELECT 1 FROM usuario WHERE "correo" = 'laura.martinez@chibchaweb.co'`);
+	if (laura.rowCount === 0) throw new Error('Falta el primer administrador: cree a Laura Martínez con npm run crear-admin (ver el README).');
+	const correos = [...PERSONAL, ...DISTRIBUIDORES, ...CLIENTES].map((c) => c.correo);
+	const dominios = [...Object.values(DOMINIOS).flat().map(([, nombre]) => nombre), 'tourscartagenadeindias.com', 'productosnaturalespereira.co'];
+	const { rows: existentes } = await sql(`
+		SELECT "correo" AS valor FROM usuario WHERE "correo" IN (${lista(correos)})
+		UNION ALL SELECT 'documento ' || "numeroDocumento" FROM cliente WHERE "numeroDocumento" IN (${lista(CLIENTES.map((c) => c.numeroDocumento))})
+		UNION ALL SELECT 'documento ' || "numeroDocumento" FROM empleado WHERE "tipoDocumento" = 'CC' AND "numeroDocumento" IN (${lista(PERSONAL.map((e) => e.numeroDocumento))})
+		UNION ALL SELECT 'NIT ' || "nit" FROM distribuidor WHERE "nit" IN (${lista(DISTRIBUIDORES.map((d) => d.nit))})
+		UNION ALL SELECT 'dominio ' || "nombre" FROM dominio WHERE "nombre" IN (${lista(dominios)})
+		UNION ALL SELECT 'facturas de ' || "período" FROM factura WHERE "período" IN (${lista(MESES)}) GROUP BY "período"
+		UNION ALL SELECT 'cierre de ' || "período" FROM cierre_mensual WHERE "período" IN (${lista(MESES)})`);
+	if (existentes.length > 0) {
+		throw new Error(`Ya existen datos de la demostración, no se cargó nada:\n  ${existentes.map((f) => f.valor).join('\n  ')}\nBorre esos datos o recree la base (docker compose down -v) y vuelva a intentarlo.`);
+	}
+}
+
 async function principal() {
 	console.log(`API ${API}, meses ${MESES.join(', ')}`);
-	// Solo debe existir el primer administrador, creado con npm run crear-admin.
-	if (Number((await sql('SELECT count(*) FROM usuario')).rows[0].count) !== 1) throw new Error('La base debe tener solo el primer administrador: recréela antes de cargar.');
+	await exigirBaseLista();
 
 	// 1. Personal. El primer administrador lo crea el script del backend (npm run crear-admin) antes de esto.
 	const tPersonal = await sesión('laura.martinez@chibchaweb.co');
