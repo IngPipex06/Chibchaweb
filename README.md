@@ -30,7 +30,7 @@ code/
 │   │   ├── dominio/      clases del modelo y reglas de negocio
 │   │   ├── datos/        gateways, lo único que contiene SQL de datos
 │   │   └── config/       entorno, conexión, hash y cifrado
-│   ├── scripts/          crear administrador y reconciliar respaldos
+│   ├── scripts/          crear administrador, reconciliar respaldos y cargar datos de demostración
 │   └── test/             pruebas de dominio, de gateways y de API
 ├── database/             migraciones, semillas e iniciar.sh
 └── frontend/
@@ -122,6 +122,55 @@ Requisitos: Docker con Compose y Node.js 22.
 
    - **Desarrollo.** En una terminal, `cd backend && npm run dev`; en otra, `cd frontend && npm run dev`. El frontend queda en `http://localhost:5173` y Vite reenvía `/api` al backend en `http://localhost:3000`. Si existe `frontend/dist`, el backend también lo sirve, pero los cambios del frontend solo se ven por Vite.
 
+## Datos de demostración
+
+Para probar la aplicación con datos parecidos a los reales, carga los datos de demostración sobre una base recién creada. El cargador usa la API, como lo haría un usuario, y crea personal, distribuidores, clientes, dominios, facturas y pagos de los tres meses anteriores, dos cierres mensuales y tickets en distintos estados. El último mes queda sin cierre para ejecutarlo a mano.
+
+1. En el paso 4 de la puesta en marcha, crea como primer administrador a Laura Martínez:
+
+   ```sh
+   cd backend
+   ADMIN_CORREO=laura.martinez@chibchaweb.co \
+   ADMIN_CONTRASENA=Clave12345 \
+   ADMIN_NOMBRE="Laura Martínez" \
+   ADMIN_TIPO_DOCUMENTO=CC \
+   ADMIN_DOCUMENTO=1015432876 \
+   ADMIN_ROL="Administrador de Personal" \
+   npm run crear-admin
+   ```
+
+2. Con la aplicación arrancada (paso 5), en otra terminal:
+
+   ```sh
+   cd backend
+   npm run cargar-demo
+   ```
+
+   El cargador se detiene si la base tiene más usuarios que el primer administrador. Para cargar de nuevo, borra el volumen (`docker compose down -v`) y repite desde el paso 2.
+
+Todas las cuentas usan la contraseña `Clave12345`. Son cuentas ficticias y solo sirven en tu equipo; no las uses en un despliegue real.
+
+| Cuenta | Contraseña | Rol | Nombre | Nota |
+|---|---|---|---|---|
+| `laura.martinez@chibchaweb.co` | `Clave12345` | Administrador de Personal | Laura Martínez | Primer administrador |
+| `andres.rojas@chibchaweb.co` | `Clave12345` | Administrador de Clientes | Andrés Felipe Rojas Pardo | |
+| `camila.perez@chibchaweb.co` | `Clave12345` | Administrador de Canales | Camila Andrea Pérez Salazar | |
+| `julian.torres@chibchaweb.co` | `Clave12345` | Técnico de Soporte | Julián David Torres Mejía | Nivel 1 |
+| `mariana.castro@chibchaweb.co` | `Clave12345` | Técnico de Soporte | Mariana Castro Velandia | Nivel 1 |
+| `valentina.gomez@chibchaweb.co` | `Clave12345` | Técnico de Soporte | Valentina Gómez Arango | Nivel 2 |
+| `santiago.herrera@chibchaweb.co` | `Clave12345` | Técnico de Soporte | Santiago Herrera Quintero | Nivel 3 |
+| `contacto@dominiosandinos.co` | `Clave12345` | Distribuidor | Dominios Andinos S.A.S. | |
+| `ventas@redcaribedigital.co` | `Clave12345` | Distribuidor | Red Caribe Digital S.A.S. | |
+| `info@llanosweb.co` | `Clave12345` | Distribuidor | Llanos Web Ltda. | Inhabilitado para probar Habilitar; no puede iniciar sesión |
+| `carlos.ramirez@panaderialaespiga.com` | `Clave12345` | Cliente | Carlos Alberto Ramírez Ortiz | |
+| `diana.ospina@ospinaabogados.com.co` | `Clave12345` | Cliente | Diana Marcela Ospina Restrepo | Dos tarjetas |
+| `felipe.vargas@cafeteriaelportal.co` | `Clave12345` | Cliente | Felipe Vargas Londoño | |
+| `natalia.ruiz@estudiocreativo.co` | `Clave12345` | Cliente | Natalia Ruiz Bermúdez | |
+| `jorge.medina@ferreteriamedina.com` | `Clave12345` | Cliente | Jorge Enrique Medina Suárez | |
+| `paula.restrepo@viajesrestrepo.co` | `Clave12345` | Cliente | Paula Restrepo Gaviria | Solicitud de dominio sin enviar |
+| `luis.cardona@tiendanaturista.co` | `Clave12345` | Cliente | Luis Miguel Cardona Pineda | Solicitud de dominio sin enviar |
+| `sophie.martin@lacasitafrancesa.co` | `Clave12345` | Cliente | Sophie Martin | |
+
 ## Scripts de la raíz
 
 | Comando | Qué hace |
@@ -148,6 +197,7 @@ Requisitos: Docker con Compose y Node.js 22.
 | `npm test` | Corre las pruebas de dominio, de gateways y de API; necesita la base de datos encendida |
 | `npm run crear-admin` | Crea un administrador con las variables `ADMIN_*` |
 | `npm run reconciliar` | Aplica los respaldos pendientes cuando la base vuelve |
+| `npm run cargar-demo` | Carga los datos de demostración en una base recién creada |
 
 ## API
 
