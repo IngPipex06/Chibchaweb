@@ -14,6 +14,7 @@
     "dev": "node --env-file=.env --watch src/servidor.js",
     "test": "node --env-file=.env --test --test-concurrency=1 \"test/**/*.test.js\"",
     "crear-admin": "node --env-file=.env scripts/crearAdministrador.js",
-    "reconciliar": "node --env-file=.env scripts/reconciliar.js"
+    "reconciliar": "node --env-file=.env scripts/reconciliar.js",
+    "cargar-demo": "node --env-file=.env scripts/cargarDemostracion.js"
   }
 }
