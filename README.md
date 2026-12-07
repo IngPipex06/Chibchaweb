@@ -144,7 +144,7 @@ Requisitos: Docker con Compose y Node.js 22.
 
 ## Datos de demostración
 
-Para probar la aplicación con datos parecidos a los reales, carga los datos de demostración sobre una base recién creada. El cargador usa la API, como lo haría un usuario, y crea personal, distribuidores, clientes, dominios, facturas y pagos de los tres meses anteriores, dos cierres mensuales y tickets en distintos estados. El último mes queda sin cierre para ejecutarlo a mano.
+Para probar la aplicación con datos parecidos a los reales, carga los datos de demostración. El cargador usa la API, como lo haría un usuario, y crea personal, distribuidores, clientes, dominios, facturas y pagos de los tres meses anteriores, dos cierres mensuales y tickets en distintos estados. El último mes queda sin cierre para ejecutarlo a mano.
 
 1. En el paso 4 de la puesta en marcha, crea como primer administrador a Laura Martínez. Desde la carpeta `backend`:
 
@@ -159,7 +159,7 @@ Para probar la aplicación con datos parecidos a los reales, carga los datos de 
    npm run cargar-demo
    ```
 
-   El cargador se detiene si la base tiene más usuarios que el primer administrador. Para cargar de nuevo, borra el volumen (`docker compose down -v`) y repite desde el paso 2.
+   Las cuentas registradas desde la página u otros administradores no estorban. Antes de crear nada, el cargador revisa que exista Laura y que no existan las cuentas, documentos, NIT y dominios de la demostración ni facturas o cierres de esos tres meses; si algo choca, lo lista y no toca la base. Para cargar de nuevo, borra el volumen (`docker compose down -v`) y repite desde el paso 2.
 
 Todas las cuentas usan la contraseña `Clave12345`. Son cuentas ficticias y solo sirven en tu equipo; no las uses en un despliegue real.
 
@@ -210,7 +210,7 @@ Todas las cuentas usan la contraseña `Clave12345`. Son cuentas ficticias y solo
 | `npm test` | Corre las pruebas de dominio, de gateways y de API; necesita la base de datos encendida |
 | `npm run crear-admin` | Crea un administrador con las variables `ADMIN_*` |
 | `npm run reconciliar` | Aplica los respaldos pendientes cuando la base vuelve |
-| `npm run cargar-demo` | Carga los datos de demostración en una base recién creada |
+| `npm run cargar-demo` | Carga los datos de demostración si no están cargados |
 
 ## API
 
